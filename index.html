@@ -4,15 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Fridge Chef</title>
-<meta name="claude:search" content="Fridge Chef turns a photo of your fridge into three recipes you can cook right now. Upload a photo or use the sample fridge, fix the ingredient list the AI finds, pick your time and foods to avoid, mark food that is about to go bad so recipes use it first, then cook step by step with each step read out loud. Also has a simple recipes split into Breakfast, Lunch and dinner, and Desserts sections, all under an hour, that scale to how many people are eating, and can ask the AI for any recipe or search a free online recipe database. Includes cooking timers, favourites, diet filters, difficulty labels, a weekly meal planner, voice control, kids mode, sharing and a food-saved counter. Cooking app with flowing cursive text and a colour picker for blue, pastel, mint, lavender or sunset themes, phone-first, like a recipe finder or what-can-I-cook tool.">
+<meta name="claude:search" content="Fridge Chef turns a photo of your fridge into three recipes you can cook right now. Upload a photo or use the sample fridge, fix the ingredient list the AI finds, pick your time and foods to avoid, mark food that is about to go bad so recipes use it first, then cook step by step with each step read out loud. Also has a simple recipes split into Breakfast, Lunch and dinner, and Desserts sections, all under an hour, that scale to how many people are eating, and can ask the AI for any recipe or search a free online recipe database. Includes cooking timers, favourites, diet filters, difficulty labels, a weekly meal planner, voice control, kids mode, sharing and a food-saved counter. Bright cooking app in light peach, pink, mint, lemon, lavender and sky colours with flowing cursive text, phone-first, like a recipe finder or what-can-I-cook tool.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--sun:#d6ebfb;--hd:#cfe4fb;--b1:#9cc8f2;--b2:#b9e0f7;--b3:#b7c9f5;--rec:#e3f0fc;--deep:#1f5fa8;--deep2:#174d8a;--red:#7fb2e5;--redd:light-dark(#1f5fa8,#8cc4ff);--line:light-dark(#cfe0f2,#2a4363);--card:light-dark(#f2f8fe,#13233a);--bg:light-dark(#ffffff,#0b1626);--ink:light-dark(#0f2740,#e6f1fc);--soft:light-dark(#4f6a85,#a9c1da);--hdink:#12304f}
-:root[data-palette=pastel]{--hd:#ffd9d1;--b1:#ffb8ad;--b2:#c9ecd5;--b3:#d9cff7;--rec:#fff3c9;--deep:#c4553f;--deep2:#a8432f;--red:#f4a79b;--redd:light-dark(#c4553f,#ff9a85);--line:light-dark(#f3ddd5,#46302a);--card:light-dark(#fff8f5,#261b18);--bg:light-dark(#ffffff,#17110f);--ink:light-dark(#3a2420,#fbefe9);--soft:light-dark(#7a5d55,#cbb5ab);--hdink:#3a2420}
-:root[data-palette=mint]{--hd:#cdeedd;--b1:#9fdcbc;--b2:#c8eef0;--b3:#d6ecc4;--rec:#e8f7ee;--deep:#1f7a52;--deep2:#17633f;--red:#7cc9a2;--redd:light-dark(#1f7a52,#7fe0b0);--line:light-dark(#cfe9dc,#264537);--card:light-dark(#f3fbf7,#13261d);--bg:light-dark(#ffffff,#0d1a14);--ink:light-dark(#123a28,#e4f6ec);--soft:light-dark(#4d6b5c,#a8c9b8);--hdink:#123a28}
-:root[data-palette=lavender]{--hd:#e3dafb;--b1:#c6b5f3;--b2:#d8e2fb;--b3:#f1d3ec;--rec:#f2eefd;--deep:#5b3fb0;--deep2:#4a3192;--red:#a991ea;--redd:light-dark(#5b3fb0,#b9a3ff);--line:light-dark(#e1d9f6,#3a3058);--card:light-dark(#f8f5ff,#1d1830);--bg:light-dark(#ffffff,#141022);--ink:light-dark(#2a2045,#efeaff);--soft:light-dark(#625a7d,#b8b0d6);--hdink:#2a2045}
-:root[data-palette=sunset]{--hd:#ffe0b8;--b1:#ffbe8a;--b2:#ffd7d0;--b3:#ffe7a3;--rec:#fff1dd;--deep:#c2571a;--deep2:#a14714;--red:#f5a56b;--redd:light-dark(#c2571a,#ffad73);--line:light-dark(#f6dcc4,#4a3220);--card:light-dark(#fff8f1,#2a1d12);--bg:light-dark(#ffffff,#1a120b);--ink:light-dark(#3d2410,#fff0e2);--soft:light-dark(#7a5c45,#d1b59c);--hdink:#3d2410}
+:root{color-scheme:light dark;--sun:#fff6cc;--hd:#ffe1d6;--b1:#ffc8dd;--b2:#c9f2dd;--b3:#dcd4fb;--rec:#fff6cc;--deep:#c2456a;--deep2:#a8365a;--red:#ff9fb9;--redd:light-dark(#c2456a,#ff9fc0);--line:light-dark(#f1dfe6,#4a3040);--card:light-dark(#f7f2ff,#221a2a);--bg:light-dark(#ffffff,#17121c);--ink:light-dark(#2d2340,#f4eefc);--soft:light-dark(#6b6280,#c3b9d6);--hdink:#2d2340;--sky:light-dark(#e6f4ff,#121c26);--minty:light-dark(#effbf4,#14241c)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:500 19px/1.5 'Dancing Script',cursive;overflow-x:clip}
@@ -31,10 +27,6 @@ header{background:var(--hd);color:var(--hdink)}
 .top{display:flex;align-items:center;justify-content:space-between;padding-block:16px;gap:12px}
 .logo{font-weight:700;font-size:30px;display:flex;align-items:center;gap:10px}
 .logo svg{flex:none}
-.pal{display:flex;gap:6px;align-items:center}
-.pal button{width:30px;height:30px;min-height:30px;padding:0;border-radius:50%;border:2px solid rgba(255,255,255,.9);box-shadow:0 0 0 1px rgba(0,0,0,.15);position:relative}
-.pal button::after{content:"";position:absolute;inset:-8px}
-.pal button[aria-pressed=true]{box-shadow:0 0 0 3px var(--hdink)}
 .steps{display:flex;gap:6px;flex-wrap:wrap;font-size:17px}
 .steps span{background:rgba(255,255,255,.6);padding:4px 12px;border-radius:999px}
 .steps span.on{background:var(--b2);color:var(--hdink);font-weight:700}
@@ -63,7 +55,6 @@ header{background:var(--hd);color:var(--hdink)}
 <header>
   <div class="wrap top">
     <div class="logo"><svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><rect x="7" y="2" width="20" height="30" rx="4" fill="#fff"/><line x1="7" y1="13" x2="27" y2="13" style="stroke:var(--deep)" stroke-width="2"/><rect x="10" y="6" width="2.5" height="4" rx="1" style="fill:var(--deep)"/><rect x="10" y="17" width="2.5" height="6" rx="1" style="fill:var(--deep)"/></svg>Fridge Chef</div>
-    <div class="pal" role="group" aria-label="Colour theme"><button type="button" data-pal="blue" aria-label="Blue colours" aria-pressed="true" style="background:linear-gradient(135deg,#cfe4fb 50%,#1f5fa8 50%)"></button><button type="button" data-pal="pastel" aria-label="Pastel colours" aria-pressed="false" style="background:linear-gradient(135deg,#ffd9d1 50%,#c4553f 50%)"></button><button type="button" data-pal="mint" aria-label="Mint colours" aria-pressed="false" style="background:linear-gradient(135deg,#cdeedd 50%,#1f7a52 50%)"></button><button type="button" data-pal="lavender" aria-label="Lavender colours" aria-pressed="false" style="background:linear-gradient(135deg,#e3dafb 50%,#5b3fb0 50%)"></button><button type="button" data-pal="sunset" aria-label="Sunset colours" aria-pressed="false" style="background:linear-gradient(135deg,#ffe0b8 50%,#c2571a 50%)"></button></div>
     <button type="button" id="kidsBtn" class="kidsb" aria-pressed="false">Kids mode</button>
     <div class="steps" aria-label="Progress"><span id="s1" class="on">1 Photo</span><span id="s2">2 Ingredients</span><span id="s3">3 Recipes</span></div>
   </div>
@@ -95,6 +86,9 @@ header{background:var(--hd);color:var(--hdink)}
 
 <style>
 section.band{padding-block:40px}
+#ingSec{background:var(--minty)}
+#simple{background:var(--card)}
+#planner{background:var(--sky)}
 .band h2{font-size:clamp(34px,5vw,48px);font-weight:700;margin-bottom:8px}
 .lead{color:var(--soft);margin:0 0 20px}
 .grid2{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:28px}
@@ -206,7 +200,12 @@ section.band{padding-block:40px}
 .cats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:4px 0 18px}
 .cats button{background:var(--bg);color:var(--hdink);border:2px solid var(--line);border-radius:18px;font-size:24px;padding:14px 8px;min-height:64px}
 .cats button span{display:block;font-size:16px;font-weight:500;color:var(--soft)}
-.cats button[aria-selected=true]{background:var(--b1);border-color:var(--b1)}
+.cats [data-cat="Breakfast"]{background:#fff3c4;border-color:#ffe28a}
+.cats [data-cat="Lunch & dinner"]{background:#d6f5e3;border-color:#9fe0bc}
+.cats [data-cat="Desserts"]{background:#ffdbe8;border-color:#ffb0cb}
+.cats [data-cat="Favourites"]{background:#e6dffd;border-color:#c5b8f5}
+.cats button{color:#2d2340}
+.cats button[aria-selected=true]{border-color:var(--deep);box-shadow:0 0 0 2px var(--deep) inset;font-weight:700}
 .cats button[aria-selected=true] span{color:var(--hdink)}
 @media(max-width:640px){.cats{grid-template-columns:repeat(2,minmax(0,1fr))}.cats button{font-size:20px}}
 .diet{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 16px}
@@ -287,7 +286,7 @@ figure.food .ph{height:160px;border-radius:16px;background:var(--rec);display:gr
 
 <style>
 .week{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:14px}
-.day{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:12px}
+.day{background:var(--bg);border:2px solid var(--line);border-radius:18px;padding:12px}
 .day h3{font-size:24px;margin-bottom:8px}
 .sr.mini .srt{font-size:21px}.sr.mini{padding:2px 12px;margin-bottom:8px}
 .stats{font-size:19px;margin:6px 0 0;max-width:34em}
@@ -1389,43 +1388,6 @@ $('onlineBtn').addEventListener('click', () => {
   fetchOnline('/api/recipes?q=' + encodeURIComponent(q), $('srchMsg'), $('onlineBtn'), `Searching online for "${q}"...`);
 });
 $('randomBtn').addEventListener('click', () => fetchOnline('/api/recipes?random=1', $('srchMsg'), $('randomBtn'), 'Finding a surprise recipe...'));
-
-/* colour themes */
-function setPalette(k){
-  if (k === 'blue') document.documentElement.removeAttribute('data-palette'); else document.documentElement.setAttribute('data-palette', k);
-  document.querySelectorAll('[data-pal]').forEach(b => b.setAttribute('aria-pressed', b.dataset.pal === k));
-  try { localStorage.setItem('fridgechef-palette', k); } catch(_){}
-}
-document.querySelectorAll('[data-pal]').forEach(b => b.addEventListener('click', () => setPalette(b.dataset.pal)));
-try { const saved = localStorage.getItem('fridgechef-palette'); if (saved && document.querySelector(`[data-pal="${saved}"]`)) setPalette(saved); } catch(_){}
-
-/* real food photos (Vercel only: claude.ai pages can't load pictures from other sites) */
-const photoCache = new Map();
-async function getPhoto(title){
-  if (!ONLINE || !title) return null;
-  if (!photoCache.has(title)) photoCache.set(title, fetch('/api/recipes?photo=' + encodeURIComponent(title)).then(r => r.ok ? r.json() : null).catch(() => null));
-  const p = await photoCache.get(title);
-  return p && p.image && p.image.startsWith('https://') ? p : null;
-}
-async function addPhoto(el, title, before){
-  if (!ONLINE || el.querySelector('figure.food')) return;
-  const fig = document.createElement('figure'); fig.className = 'food loading';
-  const ph = document.createElement('div'); ph.className = 'ph'; ph.textContent = 'Finding a photo...'; fig.append(ph);
-  before ? el.insertBefore(fig, before) : el.append(fig);
-  const p = await getPhoto(title);
-  if (!p){ fig.remove(); return; }
-  const img = document.createElement('img'); img.alt = 'Photo of ' + (p.match || title); img.src = p.image;
-  img.onerror = () => fig.remove();
-  img.onload = () => { fig.classList.remove('loading'); ph.remove(); };
-  const cap = document.createElement('figcaption');
-  cap.textContent = (p.exact || String(p.match).toLowerCase() === title.toLowerCase()) ? 'Real photo from TheMealDB' : `Real photo of a similar dish: ${p.match} (TheMealDB)`;
-  fig.append(img, cap);
-}
-document.addEventListener('toggle', e => {
-  const d = e.target;
-  if (!(d instanceof HTMLDetailsElement) || !d.open || !d.classList.contains('sr') || d.querySelector('img.pic')) return;
-  addPhoto(d, d.querySelector('.srt')?.textContent, d.querySelector('h4'));
-}, true);
 
 /* keep progress across page reloads */
 const hot = window.claude?.hot;
