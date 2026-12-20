@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Fridge Chef</title>
-<meta name="claude:search" content="Fridge Chef turns a photo of your fridge into three recipes you can cook right now. Upload a photo or use the sample fridge, fix the ingredient list the AI finds, pick your time and foods to avoid, mark food that is about to go bad so recipes use it first, then cook step by step with each step read out loud. Also has a simple recipes split into Breakfast, Lunch and dinner, and Desserts sections, all under an hour, that scale to how many people are eating, and can ask the AI for any recipe or search a free online recipe database. Includes fridge tips and fun food facts, cooking timers, favourites, diet filters, difficulty labels, voice control, kids mode, sharing and a food-saved counter. Bright cooking app in light peach, pink, mint, lemon, lavender and sky colours with flowing cursive text, phone-first, like a recipe finder or what-can-I-cook tool.">
+<meta name="claude:search" content="Fridge Chef turns a photo of your fridge into three recipes you can cook right now. Upload a photo or use the sample fridge, fix the ingredient list the AI finds, pick your time and foods to avoid, mark food that is about to go bad so recipes use it first, then cook step by step with each step read out loud. Also has a simple recipes split into Breakfast, Lunch and dinner, and Desserts sections, all under an hour, that scale to how many people are eating, and can ask the AI for any recipe or search a free online recipe database. Includes a daily fun facts button with fridge tips, cooking timers, favourites, diet filters, difficulty labels, voice control, kids mode, sharing and a food-saved counter. Bright cooking app in light peach, pink, mint, lemon, lavender and sky colours with flowing cursive text, phone-first, like a recipe finder or what-can-I-cook tool.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@600;700&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
 <style>
@@ -56,7 +56,7 @@ header{background:var(--hd);color:var(--hdink)}
 <header>
   <div class="wrap top">
     <div class="logo"><svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><rect x="7" y="2" width="20" height="30" rx="4" fill="#fff"/><line x1="7" y1="13" x2="27" y2="13" style="stroke:var(--deep)" stroke-width="2"/><rect x="10" y="6" width="2.5" height="4" rx="1" style="fill:var(--deep)"/><rect x="10" y="17" width="2.5" height="6" rx="1" style="fill:var(--deep)"/></svg>Fridge Chef</div>
-    <div class="topr"><button type="button" id="kidsBtn" class="kidsb" aria-pressed="false">Kids mode</button>
+    <div class="topr"><button type="button" id="factsBtn" class="factsb">💡 Fun facts</button><button type="button" id="kidsBtn" class="kidsb" aria-pressed="false">Kids mode</button>
     <nav class="steps" aria-label="Sections"><a href="#scan" id="s1" class="on">1 Scan</a><a href="#ingSec" id="s2">2 Ingredients</a><a href="#recSec" id="s3">3 Recipes</a><a href="#simple" id="s4">4 Recipe book</a></nav></div>
   </div>
   <div class="wrap hero">
@@ -314,24 +314,13 @@ figure.food .ph{height:160px;border-radius:16px;background:var(--rec);display:gr
 .celbox button{background:var(--deep);color:#fff;font-size:22px;margin-top:8px}
 footer{padding-block:24px 90px;color:var(--soft);font-size:17px}
 </style>
-<style>
-#facts{background:var(--minty)}
-.facts{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:18px}
-.fact{border-radius:22px;padding:20px 22px;display:flex;flex-direction:column;gap:8px;position:relative;box-shadow:0 4px 0 rgba(45,35,64,.06)}
-.fact:nth-child(odd){transform:rotate(-1deg)}.fact:nth-child(even){transform:rotate(1deg)}
-.fact h3{font-size:20px;font-weight:800;line-height:1.2}
-.fact p{margin:0;font-size:16px;color:#4a3f5c}
-.fact.mint{background:#C9F2DD}.fact.lemon{background:#FFF3C4}.fact.pink{background:#FFDBE8}.fact.lav{background:#E6DFFD}
-.ficon{position:absolute;top:-14px;right:16px;font-size:34px;line-height:1;filter:drop-shadow(0 3px 3px rgba(0,0,0,.15))}
-</style>
-<section class="band" id="facts">
-  <div class="wrap">
-    <div class="sechead"><span class="num">★</span><div><p class="tagline">did you know?</p><h2>Fridge tips &amp; fun facts</h2></div></div>
-    <p class="lead">Little tricks that help food last longer, so less of it ends up in the trash.</p>
-    <div class="facts"><div class="fact mint"><div class="ficon" aria-hidden="true">🌿</div><span class="tiplbl">Fridge tip</span><h3>Herbs last longer like flowers</h3><p>Stand parsley or cilantro in a glass of water in the fridge, stems down.</p></div><div class="fact lemon"><div class="ficon" aria-hidden="true">🍌</div><span class="tiplbl fun">Fun fact</span><h3>Bananas ripen their neighbours</h3><p>They give off a gas called ethylene that makes nearby fruit ripen faster.</p></div><div class="fact mint"><div class="ficon" aria-hidden="true">🥬</div><span class="tiplbl">Fridge tip</span><h3>Wake up wilted lettuce</h3><p>Soak limp lettuce or celery in ice-cold water for 10 to 15 minutes and it crisps right up.</p></div><div class="fact pink"><div class="ficon" aria-hidden="true">🥚</div><span class="tiplbl fun">Fun fact</span><h3>The egg float test</h3><p>Fresh eggs sink in a bowl of water. Older eggs stand up, because their air pocket grows. If one floats, toss it.</p></div><div class="fact lav"><div class="ficon" aria-hidden="true">📦</div><span class="tiplbl">Fridge tip</span><h3>Old food to the front</h3><p>Put new groceries at the back so older food gets eaten first. Chefs call it “first in, first out”.</p></div><div class="fact lemon"><div class="ficon" aria-hidden="true">🍚</div><span class="tiplbl fun">Fun fact</span><h3>Leftover rice is a secret weapon</h3><p>Day-old rice makes better fried rice: it’s drier, so it fries instead of going mushy.</p></div><div class="fact lav"><div class="ficon" aria-hidden="true">🍞</div><span class="tiplbl">Freezer tip</span><h3>Freeze your bread</h3><p>Sliced bread keeps for months in the freezer, and you can toast it straight from frozen.</p></div><div class="fact pink"><div class="ficon" aria-hidden="true">🌡️</div><span class="tiplbl">Safety tip</span><h3>Keep it cold</h3><p>Your fridge should be 4 °C (40 °F) or colder to keep food safe.</p></div></div>
-  </div>
-</section>
 
+
+
+<div id="factsDlg" class="cel" hidden role="dialog" aria-modal="true" aria-labelledby="factsTitle"><div class="factsbox">
+  <div class="fhd"><div><p class="tagline">did you know?</p><h2 id="factsTitle">Today’s fun facts</h2><p class="fsub">10 fridge tips and fun facts. A new set every day!</p></div><button type="button" id="factsClose" class="fclose" aria-label="Close fun facts">✕</button></div>
+  <div class="facts" id="factGrid"></div>
+</div></div>
 <div id="timers" class="timers" hidden aria-live="polite"></div>
 <div id="heard" class="heard" hidden aria-live="polite"></div>
 <button type="button" id="micBtn" class="micb" hidden aria-pressed="false">Voice</button>
@@ -368,7 +357,7 @@ footer{padding-block:24px 90px;color:var(--soft);font-size:17px}
 .card .tags2 span{font-size:13px;white-space:nowrap}
 .card > p{font-size:15px;line-height:1.45;height:2.9em;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin:0}
 .card h4{font-size:15px;margin:0}
-.card h4 + ul,.card h4 + p{font-size:15px;height:7.5em;overflow:auto;margin:0;padding-right:4px}
+.card h4 + ul,.card h4 + p{font-size:15px;min-height:6em;margin:0}
 .card .check{background:#e6dffd;color:#2d2340;border-radius:14px;padding:8px 12px;font-size:14px}
 .card .saves,.card .miss{font-size:14px;min-height:44px;display:flex;align-items:center;gap:4px;flex-wrap:wrap}
 .card .stepbox{font-size:15px;height:170px;overflow:auto}
@@ -408,6 +397,31 @@ footer{display:flex;flex-direction:column;gap:4px;text-align:center;align-items:
 footer p{margin:0}
 footer .fhead{font-family:'Dancing Script',cursive;font-size:30px;font-weight:700;color:var(--deep)}
 footer .fsmall{font-size:14px;max-width:40em}
+</style>
+<style>
+.morebtn{background:transparent;color:var(--redd);border:2px dashed var(--line);font-size:15px;min-height:38px;padding:6px 16px;margin:8px 0 0}
+.clip > li:nth-child(n+5){display:none}
+.sr .clip > li:nth-child(n+5){display:list-item}
+.sr .clip > li:nth-child(n+7){display:none}
+.card .morebtn{align-self:flex-start;margin:4px 0 0;background:#fff}
+#tags .morebtn{margin:0}
+.unphoto{position:absolute;top:14px;right:14px;background:rgba(45,35,64,.85);color:#fff;font-size:15px;min-height:40px;padding:8px 16px;z-index:2}
+.unphoto:hover{background:#C2456A}
+.drop.has{position:relative}
+.factsb{background:#FFF3C4;color:var(--hdink);border:2px solid #F2C94C;font-size:17px;min-height:40px;padding:6px 14px}
+.factsb:hover{background:#FFE97A}
+.factsbox{background:var(--bg);color:var(--ink);border-radius:28px;padding:24px 26px;width:min(1000px,100%);max-height:86vh;overflow:auto;box-sizing:border-box}
+.fhd{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:18px}
+.fhd h2{font-size:clamp(28px,4vw,40px);font-weight:900}
+.fsub{margin:4px 0 0;color:var(--soft)}
+.fclose{background:var(--b2);color:var(--hdink);width:44px;height:44px;padding:0;font-size:20px;flex:none}
+.facts{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr));gap:18px;padding-top:10px}
+.fact{border-radius:22px;padding:20px 20px;display:flex;flex-direction:column;gap:8px;position:relative;box-shadow:0 4px 0 rgba(45,35,64,.06)}
+.fact:nth-child(odd){transform:rotate(-1deg)}.fact:nth-child(even){transform:rotate(1deg)}
+.fact h3{font-size:19px;font-weight:800;line-height:1.2;color:#2D2340}
+.fact p{margin:0;font-size:15.5px;color:#4a3f5c}
+.fact.mint{background:#C9F2DD}.fact.lemon{background:#FFF3C4}.fact.pink{background:#FFDBE8}.fact.lav{background:#E6DFFD}
+.ficon{position:absolute;top:-14px;right:14px;font-size:32px;line-height:1;filter:drop-shadow(0 3px 3px rgba(0,0,0,.15))}
 </style>
 <script>
 {
@@ -558,6 +572,7 @@ function showPhoto(blob){
   $('dropInner').innerHTML = '';
   const img = document.createElement('img'); img.alt = 'Your fridge photo'; img.src = URL.createObjectURL(blob);
   $('dropInner').appendChild(img);
+  $('dropInner').insertAdjacentHTML('beforeend', '<button type="button" class="unphoto" id="unphoto" aria-label="Remove this photo">✕ Remove photo</button>');
   $('scanBtn').disabled = false; $('analyzeBtn').disabled = false;
   $('heroMsg').textContent = 'Nice photo! Tap "What can I make?" for recipes right away, or "Find my ingredients" to check the list first.';
 }
@@ -647,11 +662,13 @@ $('analyzeBtn').addEventListener('click', async () => {
 });
 
 /* step 2: edit list */
+const TAG_LIMIT = 10; let showAllTags = false;
 function renderTags(){
   const t = $('tags');
   t.innerHTML = state.ingredients.length
-    ? state.ingredients.map((i,n) => `<span class="tagw${i.soon ? ' soon' : ''}${i.maybe ? ' guess' : ''}"><button class="tag" data-n="${n}" data-a="soon" aria-pressed="${!!i.soon}" aria-label="${esc(i.name)}: mark as use soon">${i.maybe ? '<span class="maybe">maybe</span>' : ''}${i.soon ? '<span class="clock">Use soon</span>' : ''}${esc(i.name)}${i.amount ? ` <i>${esc(i.amount)}</i>` : ''}</button>${i.maybe ? `<button class="ok" data-n="${n}" data-a="ok" aria-label="Yes, I have ${esc(i.name)}">✓</button>` : ''}<button class="x" data-n="${n}" data-a="del" aria-label="Remove ${esc(i.name)}">×</button></span>`).join('')
+    ? state.ingredients.map((i,n) => (!showAllTags && n >= TAG_LIMIT) ? '' : `<span class="tagw${i.soon ? ' soon' : ''}${i.maybe ? ' guess' : ''}"><button class="tag" data-n="${n}" data-a="soon" aria-pressed="${!!i.soon}" aria-label="${esc(i.name)}: mark as use soon">${i.maybe ? '<span class="maybe">maybe</span>' : ''}${i.soon ? '<span class="clock">Use soon</span>' : ''}${esc(i.name)}${i.amount ? ` <i>${esc(i.amount)}</i>` : ''}</button>${i.maybe ? `<button class="ok" data-n="${n}" data-a="ok" aria-label="Yes, I have ${esc(i.name)}">✓</button>` : ''}<button class="x" data-n="${n}" data-a="del" aria-label="Remove ${esc(i.name)}">×</button></span>`).join('')
     : '<p class="empty">No ingredients yet. Add some below.</p>';
+  if (state.ingredients.length > TAG_LIMIT) t.insertAdjacentHTML('beforeend', `<button class="morebtn" data-a="moretags">${showAllTags ? 'Show less' : `Show ${state.ingredients.length - TAG_LIMIT} more`}</button>`);
   const soon = state.ingredients.filter(i => i.soon).length;
   if (typeof renderSimple === 'function' && typeof SIMPLE !== 'undefined') renderSimple();
   const maybes = state.ingredients.filter(i => i.maybe).length;
@@ -660,6 +677,7 @@ function renderTags(){
 }
 $('tags').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.a === 'moretags'){ showAllTags = !showAllTags; renderTags(); return; }
   const n = +b.dataset.n;
   if (b.dataset.a === 'del') state.ingredients.splice(n, 1);
   else if (b.dataset.a === 'ok') state.ingredients[n].maybe = false;
@@ -762,7 +780,7 @@ function renderRecipes(){
   if (tts){ tts.stop(); speakingCard = pendingCard = -1; }
   markSay();
   if (typeof addPhoto === 'function') $('cards').querySelectorAll('.card').forEach(c => addPhoto(c, state.recipes[+c.dataset.n].title, c.querySelector('.meta')));
-  $('cards').querySelectorAll('.card').forEach(c => enhanceCard(c, state.recipes[+c.dataset.n], { fridge: true }));
+  $('cards').querySelectorAll('.card').forEach(c => { enhanceCard(c, state.recipes[+c.dataset.n], { fridge: true }); clipLists(c, 4); });
 }
 function drawStep(n){
   const r = state.recipes[n], i = state.steps[n] || 0;
@@ -811,6 +829,48 @@ function haveCount(ingNames){
   const core = ingNames.filter(n => !STAPLES.test(String(n).toLowerCase()) || /bell pepper|cheese|cream|peanut/i.test(n));
   return { got: core.filter(n => have.some(h => sameFood(h, n))).length, of: core.length };
 }
+
+/* "Show more" for any long list */
+function clipLists(root, limit){
+  root.querySelectorAll('ul, ol').forEach(list => {
+    if (list.closest('.cats, .acts, .tags2') || list.dataset.clipped) return;
+    const n = list.children.length; if (n <= limit) return;
+    list.dataset.clipped = 1; list.style.setProperty('--lim', limit); list.classList.add('clip');
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'morebtn'; b.textContent = `Show ${n - limit} more`;
+    b.addEventListener('click', e => { e.preventDefault(); const open = list.classList.toggle('clip'); b.textContent = open ? `Show ${n - limit} more` : 'Show less'; });
+    list.after(b);
+  });
+}
+
+/* clear the photo to take another one */
+const EMPTY_DROP = '<span class="big" style="display:inline-block;border-radius:999px;font-weight:700">Upload a fridge photo</span><small>Tap to choose a saved photo or drag one here. On a phone you can also take one with the camera.</small>';
+$('drop').addEventListener('click', e => {
+  if (!e.target.closest('#unphoto')) return;
+  e.preventDefault(); e.stopPropagation();
+  photo = null; $('drop').classList.remove('has'); $('dropInner').innerHTML = EMPTY_DROP;
+  $('file').value = ''; $('cam').value = ''; $('scanBtn').disabled = true; $('analyzeBtn').disabled = true;
+  $('heroMsg').textContent = 'Photo removed. Take a new picture or choose another one.';
+}, true);
+
+/* fun facts: 10 picked from the list, a new set each day */
+const FACTS = [{"l": "Fridge tip", "i": "🌿", "t": "Herbs last longer like flowers", "d": "Stand parsley or cilantro in a glass of water in the fridge, stems down."}, {"l": "Fun fact", "i": "🍌", "t": "Bananas ripen their neighbours", "d": "They give off a gas called ethylene that makes nearby fruit ripen faster."}, {"l": "Fridge tip", "i": "🥬", "t": "Wake up wilted lettuce", "d": "Soak limp lettuce or celery in ice-cold water for 10 to 15 minutes and it crisps right up."}, {"l": "Fun fact", "i": "🥚", "t": "The egg float test", "d": "Fresh eggs sink in a bowl of water. Older eggs stand up, because their air pocket grows. If one floats, toss it."}, {"l": "Fridge tip", "i": "📦", "t": "Old food to the front", "d": "Put new groceries at the back so older food gets eaten first. Chefs call it “first in, first out”."}, {"l": "Fun fact", "i": "🍚", "t": "Leftover rice is a secret weapon", "d": "Day-old rice makes better fried rice: it’s drier, so it fries instead of going mushy."}, {"l": "Freezer tip", "i": "🍞", "t": "Freeze your bread", "d": "Sliced bread keeps for months in the freezer, and you can toast it straight from frozen."}, {"l": "Safety tip", "i": "🌡️", "t": "Keep it cold", "d": "Your fridge should be 4 °C (40 °F) or colder to keep food safe."}, {"l": "Fun fact", "i": "🍯", "t": "Honey hardly ever spoils", "d": "Sealed honey can last for years. If it turns grainy, warm the jar in hot water."}, {"l": "Fun fact", "i": "🍎", "t": "Apples can float", "d": "A good part of an apple is air, which is why apple bobbing works."}, {"l": "Fridge tip", "i": "🥔", "t": "Keep potatoes and onions apart", "d": "Stored side by side, they can make each other spoil faster."}, {"l": "Fun fact", "i": "🥕", "t": "Carrots weren’t always orange", "d": "The first carrots people grew were purple and yellow. Orange ones came much later."}, {"l": "Freezer tip", "i": "🍌", "t": "Freeze spotty bananas", "d": "Peel and slice very ripe bananas, then freeze them for smoothies or banana nice cream."}, {"l": "Fridge tip", "i": "🫐", "t": "Wash berries just before eating", "d": "Rinse berries right before you eat them. Wet berries go mushy faster in the fridge."}, {"l": "Fun fact", "i": "🍅", "t": "Tomatoes are fruit", "d": "Scientists call tomatoes a fruit because they grow from a flower and hold seeds."}, {"l": "Safety tip", "i": "⏰", "t": "The 2-hour rule", "d": "Put leftovers in the fridge within 2 hours of cooking so they stay safe to eat."}, {"l": "Fun fact", "i": "🥒", "t": "Cucumbers are mostly water", "d": "A cucumber is about 95% water, which is why it tastes so fresh."}, {"l": "Freezer tip", "i": "🧊", "t": "Herb ice cubes", "d": "Chop leftover herbs, cover them with olive oil in an ice cube tray, and freeze for cooking later."}, {"l": "Fun fact", "i": "🥜", "t": "Peanuts aren’t nuts", "d": "Peanuts are legumes, like beans and peas, and they grow underground."}, {"l": "Fridge tip", "i": "🧀", "t": "Wrap cheese so it breathes", "d": "Wrap cheese in wax or parchment paper instead of plastic so it doesn’t get slimy."}];
+function todaysFacts(){
+  const d = new Date(), key = d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate();
+  let seed = key; const rand = () => (seed = (seed * 1103515245 + 12345) % 2147483648) / 2147483648;
+  const arr = FACTS.slice();
+  for (let i = arr.length - 1; i > 0; i--){ const j = Math.floor(rand() * (i + 1)); [arr[i], arr[j]] = [arr[j], arr[i]]; }
+  return arr.slice(0, 10);
+}
+function openFacts(){
+  const colours = ['mint', 'lemon', 'pink', 'lav'];
+  $('factGrid').innerHTML = todaysFacts().map((f, k) => `<div class="fact ${colours[k % 4]}"><div class="ficon" aria-hidden="true">${f.i}</div><span class="tiplbl${f.l === 'Fun fact' ? ' fun' : ''}">${esc(f.l)}</span><h3>${esc(f.t)}</h3><p>${esc(f.d)}</p></div>`).join('');
+  $('factsDlg').hidden = false; $('factsClose').focus();
+}
+function closeFacts(){ $('factsDlg').hidden = true; $('factsBtn').focus(); }
+$('factsBtn').addEventListener('click', openFacts);
+$('factsClose').addEventListener('click', closeFacts);
+$('factsDlg').addEventListener('click', e => { if (e.target.id === 'factsDlg') closeFacts(); });
+addEventListener('keydown', e => { if (e.key === 'Escape' && !$('factsDlg').hidden) closeFacts(); });
 
 /* search simple recipes */
 let showLimit = 6, lastQ = '', curCat = 'Breakfast';
@@ -1554,6 +1614,7 @@ document.addEventListener('toggle', e => {
   const d = e.target;
   if (!(d instanceof HTMLDetailsElement) || !d.open || !d.classList.contains('sr') || d.querySelector('img.pic')) return;
   addPhoto(d, d.querySelector('.srt')?.textContent, d.querySelector('h4'), d.dataset.hint || '');
+  clipLists(d, 6);
 }, true);
 /* a real photo on each recipe tile */
 async function addThumb(d){
