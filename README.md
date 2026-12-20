@@ -19,6 +19,11 @@ Made for AI hack day.
 
 - `index.html`: the whole app (HTML, CSS and JavaScript in one file)
 - `api/claude.js`: a small Vercel server function that calls the Claude API (`claude-sonnet-5-5`) with the secret API key
+- `api/recipes.js`: a Vercel server function that searches [TheMealDB](https://www.themealdb.com), a free online recipe database (no key needed)
+
+## Online recipes
+
+On the Vercel version, the Simple recipes search has **Search online** and **Surprise me** buttons that pull recipes, photos and video links from TheMealDB. These only work on Vercel, because claude.ai pages can't reach other websites.
 
 ## Run it on Vercel
 

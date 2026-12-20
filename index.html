@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Fridge Chef</title>
-<meta name="claude:search" content="Fridge Chef turns a photo of your fridge into three recipes you can cook right now. Upload a photo or use the sample fridge, fix the ingredient list the AI finds, pick your time and foods to avoid, mark food that is about to go bad so recipes use it first, then cook step by step with each step read out loud. Also has a searchable simple recipes section of 24 everyday dishes that scale to how many people are eating, and can ask the AI for any recipe. Calm cooking app look in shades of blue with flowing cursive handwriting text, phone-first, like a recipe finder or what-can-I-cook tool.">
+<meta name="claude:search" content="Fridge Chef turns a photo of your fridge into three recipes you can cook right now. Upload a photo or use the sample fridge, fix the ingredient list the AI finds, pick your time and foods to avoid, mark food that is about to go bad so recipes use it first, then cook step by step with each step read out loud. Also has a searchable simple recipes section of 24 everyday dishes that scale to how many people are eating, and can ask the AI for any recipe or search a free online recipe database. Calm cooking app look in shades of blue with flowing cursive handwriting text, phone-first, like a recipe finder or what-can-I-cook tool.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -196,6 +196,12 @@ section.band{padding-block:40px}
 .srch button,.askai{background:#1f5fa8;color:#fff}
 #srchMsg{color:var(--soft);min-height:1.5em;margin:4px 0 10px}
 #aiFind{margin-bottom:16px}
+.findrow{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.ghostb{background:transparent;color:var(--redd);border:2px solid var(--line)}
+.sr img.pic{width:100%;max-height:220px;object-fit:cover;border-radius:14px;margin:4px 0 8px;display:block}
+.srclinks{display:flex;gap:14px;flex-wrap:wrap;margin:0 0 14px}
+.srclinks a{color:var(--redd);font-weight:700}
+.credit{font-size:16px;color:var(--soft)}
 .sr.ai{border-color:#6fb6dc}
 .aitag{font-size:15px;background:#d4ecf9;color:#12507a;padding:2px 10px;border-radius:999px}
 </style>
@@ -209,7 +215,8 @@ section.band{padding-block:40px}
       <button type="submit">Search</button>
     </form>
     <p id="srchMsg" role="status" aria-live="polite"></p>
-    <div id="aiFind" hidden><button id="aiFindBtn" class="askai"></button></div>
+    <div id="aiFind" hidden class="findrow"><button id="onlineBtn" class="askai online-only" hidden></button><button id="aiFindBtn" class="askai"></button></div>
+    <div class="findrow online-only" hidden><button id="randomBtn" class="ghostb">Surprise me with an online recipe</button></div>
     <div class="serv" role="group" aria-label="How many people"><span>Cooking for</span><button type="button" data-serv="-1" aria-label="Fewer people">−</button><b class="servn" aria-live="polite">2</b><button type="button" data-serv="1" aria-label="More people">+</button><span class="servl">people</span></div>
     <div class="srs" id="aiSrs"></div>
     <div class="srs" id="srs" style="margin-top:16px"></div>
@@ -343,7 +350,7 @@ function aiError(e, el){
     upstream_error: 'The connection to the AI dropped. Please try again.',
     no_api_key: 'The Claude API key is not set up yet. Add ANTHROPIC_API_KEY in Vercel and redeploy.',
     bad_api_key: 'The Claude API key is wrong or has no credit. Check it in Vercel and in the Claude Console.',
-    no_server: "The AI server part isn't running. Make sure the api folder was uploaded and the app is on Vercel.",
+    no_server: "The server part isn't running. Make sure the api folder is in GitHub and the app is opened on your Vercel link.",
     invalid_request: 'The AI could not handle that request. Try a smaller photo or try again.'
   };
   el.textContent = (msgs[code] || 'Something went wrong with the AI. Please try again.') + ` (error: ${code})`;
@@ -580,6 +587,7 @@ function filterRecipes(){
   if (!q){ $('srchMsg').textContent = ''; $('aiFind').hidden = true; return; }
   $('srchMsg').textContent = hits.length ? `${hits.length} recipe${hits.length > 1 ? 's' : ''} match "${raw}".` : `No simple recipes match "${raw}".`;
   $('aiFindBtn').textContent = `Ask the AI for a "${raw}" recipe`;
+  $('onlineBtn').textContent = `Search online for "${raw}"`;
   $('aiFind').hidden = false;
 }
 $('moreRec').addEventListener('click', () => {
@@ -823,6 +831,50 @@ document.addEventListener('click', e => {
 });
 
 renderSimple();
+
+/* online recipes from TheMealDB, through our Vercel function (not available inside claude.ai) */
+const ONLINE = !window.claude?.use;
+if (ONLINE) document.querySelectorAll('.online-only').forEach(e => e.hidden = false);
+function onlineCard(r){
+  const d = document.createElement('details'); d.className = 'sr ai'; d.open = true;
+  const sum = document.createElement('summary');
+  const t = document.createElement('span'); t.className = 'srt'; t.textContent = r.title || 'Recipe';
+  const tag = document.createElement('span'); tag.className = 'aitag'; tag.textContent = 'Online recipe';
+  const m = document.createElement('span'); m.className = 'srm'; m.textContent = [r.category, r.area].filter(Boolean).join(' · ');
+  sum.append(t, tag, m); d.append(sum);
+  if (r.image && r.image.startsWith('https://')){ const img = document.createElement('img'); img.className = 'pic'; img.alt = r.title || ''; img.loading = 'lazy'; img.src = r.image; d.append(img); }
+  const h1 = document.createElement('h4'); h1.textContent = 'You need (amounts from the original recipe)'; const ul = document.createElement('ul');
+  (r.ingredients || []).forEach(x => { const li = document.createElement('li'); li.textContent = String(x); ul.append(li); });
+  const h2 = document.createElement('h4'); h2.textContent = 'Steps'; const ol = document.createElement('ol');
+  (r.steps || []).forEach(x => { const li = document.createElement('li'); li.textContent = String(x); ol.append(li); });
+  d.append(h1, ul, h2, ol);
+  const links = document.createElement('div'); links.className = 'srclinks';
+  [['Original recipe', r.source], ['Watch the video', r.youtube]].forEach(([label, url]) => {
+    if (url && url.startsWith('https://')){ const a = document.createElement('a'); a.href = url; a.target = '_blank'; a.rel = 'noopener'; a.textContent = label; links.append(a); }
+  });
+  const c = document.createElement('span'); c.className = 'credit'; c.textContent = 'From TheMealDB'; links.append(c);
+  d.append(links);
+  return d;
+}
+async function fetchOnline(url, msg, btn, label){
+  btn.disabled = true; msg.textContent = label;
+  try {
+    const r = await fetch(url);
+    const data = await r.json().catch(() => ({}));
+    if (!r.ok) throw { code: r.status === 404 ? 'no_server' : (data.code || 'upstream_error') };
+    const list = data.recipes || [];
+    if (!list.length){ msg.textContent = 'No online recipes found for that. Try another word, or ask the AI.'; return; }
+    list.slice().reverse().forEach(x => $('aiSrs').prepend(onlineCard(x)));
+    msg.textContent = `Found ${list.length} online recipe${list.length > 1 ? 's' : ''}. They're at the top of the list.`;
+    $('aiSrs').firstElementChild?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  } catch(e){ aiError(e, msg); }
+  finally { btn.disabled = false; }
+}
+$('onlineBtn').addEventListener('click', () => {
+  const q = $('srchIn').value.trim(); if (!q) return;
+  fetchOnline('/api/recipes?q=' + encodeURIComponent(q), $('srchMsg'), $('onlineBtn'), `Searching online for "${q}"...`);
+});
+$('randomBtn').addEventListener('click', () => fetchOnline('/api/recipes?random=1', $('srchMsg'), $('randomBtn'), 'Finding a surprise recipe...'));
 
 /* keep progress across page reloads */
 const hot = window.claude?.hot;
