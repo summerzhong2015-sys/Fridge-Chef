@@ -513,18 +513,22 @@ footer{padding-top:8px}
 @keyframes nudgein{from{opacity:0;margin-top:6px}to{opacity:1;margin-top:0}}
 .shake{animation:shake .35s}
 @keyframes shake{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
-/* cozy polka dots drifting slowly behind everything */
-body::before,body::after{content:"";position:fixed;inset:-120px;z-index:-1;pointer-events:none}
-body::before{background-image:radial-gradient(circle,light-dark(#ffd3e2,#3a2433) 0 7px,transparent 8px),radial-gradient(circle,light-dark(#cdeedd,#1f3329) 0 5px,transparent 6px);background-size:96px 96px,96px 96px;background-position:0 0,48px 48px;opacity:.75;animation:dots1 40s linear infinite}
-body::after{background-image:radial-gradient(circle,light-dark(#e2dafc,#2c2640) 0 4px,transparent 5px),radial-gradient(circle,light-dark(#fff0b8,#3a3320) 0 6px,transparent 7px);background-size:140px 140px,140px 140px;background-position:20px 70px,90px 10px;opacity:.7;animation:dots2 60s linear infinite}
-@keyframes dots1{to{transform:translate(96px,96px)}}
-@keyframes dots2{to{transform:translate(-140px,140px)}}
+
 </style>
+
 <style>
-/* the same drifting dots on each coloured section, lined up with the page */
-header,#ingSec,#recSec,#simple{background-image:radial-gradient(circle,light-dark(rgba(255,255,255,.75),rgba(255,255,255,.06)) 0 7px,transparent 8px),radial-gradient(circle,light-dark(rgba(194,69,106,.10),rgba(255,160,190,.08)) 0 5px,transparent 6px),radial-gradient(circle,light-dark(rgba(120,100,220,.09),rgba(180,160,255,.07)) 0 4px,transparent 5px);background-size:96px 96px,96px 96px,140px 140px;background-attachment:fixed;animation:secdots 40s linear infinite}
-@keyframes secdots{from{background-position:0 0,48px 48px,20px 70px}to{background-position:96px 96px,144px 144px,-120px 210px}}
+/* a few soft shapes floating behind the boxes, drifting and changing colour */
+.floaties{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+.wrap{position:relative;z-index:1}
+.fl{position:absolute;opacity:.55;animation:fldrift var(--d) ease-in-out infinite alternate,flcolor 18s linear infinite;animation-delay:var(--dl),var(--dl2)}
+.fl svg{display:block;width:100%;height:100%;fill:currentColor;animation:flspin calc(var(--d)*1.5) linear infinite}
+@keyframes fldrift{0%{transform:translate(0,0)}33%{transform:translate(var(--x1),var(--y1))}66%{transform:translate(var(--x2),var(--y2))}100%{transform:translate(var(--x3),var(--y3))}}
+@keyframes flcolor{0%{color:#FFB3C8}20%{color:#B8E8CF}40%{color:#CFC4FA}60%{color:#FFE29A}80%{color:#A9DCF5}100%{color:#FFB3C8}}
+@keyframes flspin{to{transform:rotate(360deg)}}
+@media (prefers-color-scheme:dark){.fl{opacity:.22}}
+:root[data-theme=dark] .fl{opacity:.22}
 </style>
+<div class="floaties" id="floaties" aria-hidden="true"></div>
 <script>
 {
 const $ = id => document.getElementById(id);
@@ -1773,6 +1777,31 @@ const start = d => {
 };
 hot?.ready ? hot.ready(start) : start(hot?.data ?? {});
 }
+
+/* ===== floating background shapes ===== */
+(function(){
+  const shapes = {
+    circle:'<svg viewBox="0 0 10 10"><circle cx="5" cy="5" r="5"/></svg>',
+    square:'<svg viewBox="0 0 10 10"><rect width="10" height="10" rx="3"/></svg>',
+    star:'<svg viewBox="0 0 24 24"><path d="M12 1.5l3.1 6.6 7.2.9-5.3 5 1.4 7.1L12 17.6l-6.4 3.5L7 14l-5.3-5 7.2-.9z" stroke-linejoin="round"/></svg>',
+    heart:'<svg viewBox="0 0 24 22"><path d="M12 21S1 14 1 6.8A5.6 5.6 0 0 1 12 4a5.6 5.6 0 0 1 11 2.8C23 14 12 21 12 21z"/></svg>',
+    blob:'<svg viewBox="0 0 20 20"><path d="M10 1c5 0 9 3 9 8.5S15 19 9.5 19 1 15.5 1 10 5 1 10 1z"/></svg>'
+  };
+  const kinds = ['circle','star','heart','square','blob','circle','star','heart','circle','blob','square','circle'];
+  const box = document.getElementById('floaties'); if (!box) return;
+  const r = (a, b) => a + Math.random() * (b - a);
+  kinds.forEach((k, i) => {
+    const el = document.createElement('div'); el.className = 'fl'; el.innerHTML = shapes[k];
+    const size = Math.round(r(16, 64));
+    const mv = () => Math.round(r(-180, 180)) + 'px';
+    Object.assign(el.style, { width: size + 'px', height: size + 'px', left: r(2, 94) + '%', top: r(4, 92) + '%' });
+    el.style.setProperty('--d', Math.round(r(22, 40)) + 's');
+    el.style.setProperty('--dl', -Math.round(r(0, 30)) + 's');
+    el.style.setProperty('--dl2', -Math.round(r(0, 18)) + 's');
+    ['x1','y1','x2','y2','x3','y3'].forEach(v => el.style.setProperty('--' + v, mv()));
+    box.appendChild(el);
+  });
+})();
 </script>
 </body>
 </html>
