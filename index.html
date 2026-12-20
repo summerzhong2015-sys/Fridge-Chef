@@ -222,6 +222,7 @@ section.band{border-radius:36px 36px 0 0;margin-top:-30px;position:relative;padd
 .tags2{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 2px}
 .tags2 span{font-size:15px;padding:2px 10px;border-radius:999px;background:var(--rec);color:var(--hdink)}
 .tags2 .diff{font-weight:700}
+.tags2 .have{background:#ffe1d6;font-weight:700}.tags2 .have.all{background:#c9f2dd}
 .tags2 .d-easy{background:#d8f3dc}.tags2 .d-medium{background:#fff1c2}.tags2 .d-hard{background:#ffd9d1}
 .card .tags2 span{color:#222}
 .acts{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 14px}
@@ -258,7 +259,7 @@ figure.food .ph{height:160px;border-radius:16px;background:var(--rec);display:gr
 <section class="band" id="simple">
   <div class="wrap">
     <div class="sechead"><span class="num">4</span><div><p class="tagline">no photo needed</p><h2>Recipe book</h2></div></div>
-    <p class="lead">Pick a section, then tap a recipe to open it. Every recipe takes under an hour.</p>
+    <p class="lead">Pick a section, then tap a recipe to open it. Every recipe takes under an hour. These recipes aren't based on your photo, but once you have ingredients listed, each one shows how many you already have and the best matches come first.</p>
     <div class="cats" role="tablist" aria-label="Recipe sections">
       <button type="button" role="tab" data-cat="Breakfast" aria-selected="true">Breakfast <span></span></button>
       <button type="button" role="tab" data-cat="Lunch & dinner" aria-selected="false">Lunch &amp; dinner <span></span></button>
@@ -431,6 +432,7 @@ function aiError(e, el){
     sampling_disabled: "Claude's AI isn't available for this account here.",
     capability_disabled: "The AI can't be used in this view. Open the app on claude.ai in a web browser.",
     upstream_error: 'The connection to the AI dropped. Please try again.',
+    no_match: "The AI's ideas didn't really use your ingredients, so I hid them. Tap the button to try again, or add a few more ingredients.",
     no_api_key: 'The Claude API key is not set up yet. Add ANTHROPIC_API_KEY in Vercel and redeploy.',
     bad_api_key: 'The Claude API key is wrong or has no credit. Check it in Vercel and in the Claude Console.',
     no_server: "The server part isn't running. Make sure the api folder is in GitHub and the app is opened on your Vercel link.",
@@ -542,6 +544,7 @@ function renderTags(){
     ? state.ingredients.map((i,n) => `<span class="tagw${i.soon ? ' soon' : ''}"><button class="tag" data-n="${n}" data-a="soon" aria-pressed="${!!i.soon}" aria-label="${esc(i.name)}: mark as use soon">${i.soon ? '<span class="clock">Use soon</span>' : ''}${esc(i.name)}${i.amount ? ` <i>${esc(i.amount)}</i>` : ''}</button><button class="x" data-n="${n}" data-a="del" aria-label="Remove ${esc(i.name)}">×</button></span>`).join('')
     : '<p class="empty">No ingredients yet. Add some below.</p>';
   const soon = state.ingredients.filter(i => i.soon).length;
+  if (typeof renderSimple === 'function' && typeof SIMPLE !== 'undefined') renderSimple();
   $('soonNote').textContent = soon ? `${soon} item${soon > 1 ? 's' : ''} marked "use soon". Recipes will use ${soon > 1 ? 'them' : 'it'} first.` : '';
 }
 $('tags').addEventListener('click', e => {
@@ -585,11 +588,17 @@ async function makeRecipes(different){
       (avoid ? `They must avoid: ${avoid}. Never include these.\n` : '') +
       (dietText() ? dietText() + '\n' : '') + (kidsText() ? kidsText() + '\n' : '') +
       (soonList.length ? `IMPORTANT: these are about to go bad, so every recipe should use as many of them as possible: ${soonList.join(', ')}.\n` : '') +
-      `Suggest 3 different, realistic recipes that use MOSTLY their ingredients and fit the time. Cook for ${state.servings} ${state.servings === 1 ? 'person' : 'people'} and give ingredient amounts for that many. Write 5 to 7 clear, descriptive steps for a beginner: say what heat to use, how long, and what it should look like when done.${prev}\n` +
+      `Suggest 3 different, realistic recipes built ONLY from their ingredients plus the basic pantry items. The main ingredients of every recipe must come from their list. Never add a main ingredient they don't have (for example, no strawberries or chocolate unless listed). At most 2 small extra items may go in "missing". Each recipe must fit the time. Cook for ${state.servings} ${state.servings === 1 ? 'person' : 'people'} and give ingredient amounts for that many. Write 5 to 7 clear, descriptive steps for a beginner: say what heat to use, how long, and what it should look like when done.${prev}\n` +
       `Reply ONLY with JSON: {"recipes":[{"title":"","time":"25 min","servings":2,"why":"one short sentence","difficulty":"Easy","ingredients":["2 eggs","1 cup spinach"],"uses":["eggs"],"usesUp":["spinach"],"missing":["soy sauce"],"steps":["..."]}]}. "usesUp" lists which of the about-to-go-bad items the recipe uses ([] if none). "missing" lists only items they do not have; use [] if none.`,
       { modelTier: 'default' });
-    const recs = (out?.recipes || []).filter(r => r && r.title && Array.isArray(r.steps)).slice(0,3);
-    if (!recs.length) throw { code: 'empty' };
+    const have = state.ingredients.map(i => i.name);
+    const recs = (out?.recipes || []).filter(r => r && r.title && Array.isArray(r.steps)).map(r => {
+      r.uses = (r.uses || []).filter(u => have.some(h => sameFood(h, u)));
+      r.usesUp = (r.usesUp || []).filter(u => soonList.some(h => sameFood(h, u)));
+      r.missing = (r.missing || []).filter(m => !have.some(h => sameFood(h, m)));
+      return r;
+    }).filter(r => r.uses.length >= Math.min(2, have.length) && r.missing.length <= 3).slice(0,3);
+    if (!recs.length) throw { code: 'no_match' };
     state.recipes = recs; state.steps = {};
     renderRecipes(); msg.textContent = '';
     $('recSec').hidden = false; setStep(3);
@@ -659,6 +668,23 @@ $('cards').addEventListener('click', async e => {
   drawStep(n);
   if (reading && state.steps[n] !== i) speakStep(n); // keep reading hands-free as you move steps
 });
+
+/* does "tomatoes" match "cherry tomato"? */
+const STAPLES = /\b(salt|pepper|oil|olive oil|water|sugar|flour|butter|cinnamon|vanilla|baking powder|baking soda|honey|herbs|chili flakes|icing sugar)\b/;
+function foodWords(x){
+  return String(x).toLowerCase().replace(/\{\w+\}/g, '').replace(/\(.*?\)/g, '').split(',')[0]
+    .replace(/[^a-z\s]/g, ' ').split(/\s+/).filter(w => w.length > 2 && !/^(cup|cups|tbsp|tsp|can|cans|ripe|large|small|fresh|cooked|chopped|sliced|diced|grated|frozen|handful|handfuls|slices|clove|cloves|and|the|for|with|optional)$/.test(w))
+    .map(w => w.replace(/(oes|es|s)$/, m => m === 'oes' ? 'o' : ''));
+}
+function sameFood(a, b){
+  const A = foodWords(a), B = foodWords(b);
+  return A.length && B.length && A.some(w => B.includes(w));
+}
+function haveCount(ingNames){
+  const have = state.ingredients.map(i => i.name);
+  const core = ingNames.filter(n => !STAPLES.test(String(n).toLowerCase()) || /bell pepper|cheese|cream|peanut/i.test(n));
+  return { got: core.filter(n => have.some(h => sameFood(h, n))).length, of: core.length };
+}
 
 /* search simple recipes */
 let showLimit = 6, lastQ = '', curCat = 'Breakfast';
@@ -1032,7 +1058,17 @@ function renderSimple(){
     const li = ing.map(([q, u, name]) => `<li>${q == null ? esc(name) : `<b>${fmtAmt(q * k)}${u ? ' ' + esc(u) : ''}</b> ${esc(plural(name, q * k))}`}</li>`).join('');
     return `<details class="sr" data-cat="${esc(cat)}" data-i="${idx}"><summary><span class="srt">${esc(t)}</span><span class="srm">${esc(tm)} · Serves ${n}</span></summary><h4>You need</h4><ul>${li}</ul><h4>Steps</h4><ol>${st.map(x => `<li>${esc(x)}</li>`).join('')}</ol></details>`;
   }).join('');
-  $('srs').querySelectorAll('.sr').forEach(c => { const [t, , tm, , , st] = SIMPLE[+c.dataset.i]; enhanceCard(c, { title: t, time: tm, servings: String(n), ingredients: [...c.querySelectorAll('ul li')].map(li => li.textContent), steps: st }); });
+  const mine = state.ingredients.length > 0;
+  $('srs').querySelectorAll('.sr').forEach(c => {
+    const [t, , tm, , ing, st] = SIMPLE[+c.dataset.i];
+    enhanceCard(c, { title: t, time: tm, servings: String(n), ingredients: [...c.querySelectorAll('ul li')].map(li => li.textContent), steps: st });
+    if (mine){
+      const h = haveCount(ing.map(x => x[2]));
+      c.dataset.match = h.of ? h.got / h.of : 0;
+      c.querySelector('.tags2')?.insertAdjacentHTML('afterbegin', `<span class="have${h.got === h.of ? ' all' : ''}">You have ${h.got} of ${h.of}</span>`);
+    }
+  });
+  if (mine) [...$('srs').querySelectorAll('.sr')].sort((a, b) => b.dataset.match - a.dataset.match).forEach(c => $('srs').append(c));
   filterRecipes();
 }
 function setServings(v){

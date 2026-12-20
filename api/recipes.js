@@ -43,14 +43,13 @@ async function findPhoto(title) {
   const tries = [title];
   const words = title.toLowerCase().replace(/[^a-z\s]/g, ' ').split(/\s+/).filter(w => w.length > 2 && !STOP.has(w));
   words.sort((a, b) => b.length - a.length).forEach(w => tries.push(w));
-  for (const t of tries.slice(0, 5)) {
+  for (const t of tries.slice(0, 4)) {
     const m = await get('search.php?s=' + encodeURIComponent(t));
-    if (m[0]?.strMealThumb) return { image: m[0].strMealThumb, match: m[0].strMeal, exact: t === title };
+    // the photo's dish name must share a main word with the recipe name
+    const hit = m.find(x => x.strMealThumb && words.some(w => x.strMeal.toLowerCase().includes(w.replace(/(es|s)$/, ''))));
+    if (hit) return { image: hit.strMealThumb, match: hit.strMeal, exact: hit.strMeal.toLowerCase() === title.toLowerCase() };
   }
-  for (const w of words.slice(0, 3)) {
-    const m = await get('filter.php?i=' + encodeURIComponent(w));
-    if (m[0]?.strMealThumb) return { image: m[0].strMealThumb, match: m[0].strMeal, exact: false };
-  }
+  // no match by name: show no photo rather than a photo of a different dish
   return null;
 }
 
