@@ -1,6 +1,7 @@
 // Vercel serverless function: searches TheMealDB, a free online recipe database.
 //   /api/recipes?q=chicken   search by dish name, then by main ingredient
 //   /api/recipes?random=1    one random recipe
+//   /api/recipes?photo=Beef%20tacos   a real photo of that dish (or the closest match)
 // It returns up to 6 recipes in the same shape the page uses.
 
 const BASE = 'https://www.themealdb.com/api/json/v1/1/';
@@ -37,7 +38,32 @@ function clean(meal) {
   };
 }
 
+const STOP = new Set(['with','and','the','a','of','on','in','quick','easy','simple','homemade','cheesy','creamy','baked','one','pan','style','my','fresh','spicy','sweet','lemon','garlic']);
+async function findPhoto(title) {
+  const tries = [title];
+  const words = title.toLowerCase().replace(/[^a-z\s]/g, ' ').split(/\s+/).filter(w => w.length > 2 && !STOP.has(w));
+  words.sort((a, b) => b.length - a.length).forEach(w => tries.push(w));
+  for (const t of tries.slice(0, 5)) {
+    const m = await get('search.php?s=' + encodeURIComponent(t));
+    if (m[0]?.strMealThumb) return { image: m[0].strMealThumb, match: m[0].strMeal, exact: t === title };
+  }
+  for (const w of words.slice(0, 3)) {
+    const m = await get('filter.php?i=' + encodeURIComponent(w));
+    if (m[0]?.strMealThumb) return { image: m[0].strMealThumb, match: m[0].strMeal, exact: false };
+  }
+  return null;
+}
+
 module.exports = async (req, res) => {
+  const photo = String(req.query?.photo || '').trim().slice(0, 80);
+  if (photo) {
+    try {
+      const p = await findPhoto(photo);
+      res.setHeader('Cache-Control', 's-maxage=86400');
+      res.status(200).json(p && p.image.startsWith('https://') ? p : { image: '' });
+    } catch (e) { res.status(502).json({ code: 'upstream_error', image: '' }); }
+    return;
+  }
   const q = String(req.query?.q || '').trim().slice(0, 60);
   const random = req.query?.random;
   try {
