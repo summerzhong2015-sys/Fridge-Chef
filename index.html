@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Fridge Chef</title>
-<meta name="claude:search" content="Fridge Chef turns a photo of your fridge into three recipes you can cook right now. Upload a photo or use the sample fridge, fix the ingredient list the AI finds, pick your time and foods to avoid, mark food that is about to go bad so recipes use it first, then cook step by step with each step read out loud. Also has a simple recipes split into Breakfast, Lunch and dinner, and Desserts sections, all under an hour, that scale to how many people are eating, and can ask the AI for any recipe or search a free online recipe database. Includes cooking timers, favourites, diet filters, difficulty labels, voice control, kids mode, sharing and a food-saved counter. Bright cooking app in light peach, pink, mint, lemon, lavender and sky colours with flowing cursive text, phone-first, like a recipe finder or what-can-I-cook tool.">
+<meta name="claude:search" content="Fridge Chef turns a photo of your fridge into three recipes you can cook right now. Upload a photo or use the sample fridge, fix the ingredient list the AI finds, pick your time and foods to avoid, mark food that is about to go bad so recipes use it first, then cook step by step with each step read out loud. Also has a simple recipes split into Breakfast, Lunch and dinner, and Desserts sections, all under an hour, that scale to how many people are eating, and can ask the AI for any recipe or search a free online recipe database. Includes fridge tips and fun food facts, cooking timers, favourites, diet filters, difficulty labels, voice control, kids mode, sharing and a food-saved counter. Bright cooking app in light peach, pink, mint, lemon, lavender and sky colours with flowing cursive text, phone-first, like a recipe finder or what-can-I-cook tool.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@600;700&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
 <style>
@@ -273,7 +273,7 @@ figure.food .ph{height:160px;border-radius:16px;background:var(--rec);display:gr
       <button type="button" role="tab" data-cat="Desserts" aria-selected="false">Desserts <span></span></button>
       <button type="button" role="tab" data-cat="Favourites" aria-selected="false">♥ Favourites <span></span></button>
     </div>
-    <div class="diet" role="group" aria-label="Diet filters"><span>Show only:</span><button type="button" data-diet="veg" aria-pressed="false">Vegetarian</button><button type="button" data-diet="nonuts" aria-pressed="false">No nuts</button><button type="button" data-diet="nodairy" aria-pressed="false">Dairy-free</button><small>Tags are a guide. Always check labels for allergies.</small></div>
+    <div class="diet" role="group" aria-label="Diet filters"><span>Show only:</span><button type="button" data-diet="veg" aria-pressed="false">Vegetarian</button><button type="button" data-diet="nonuts" aria-pressed="false">No nuts</button><button type="button" data-diet="nodairy" aria-pressed="false">Dairy-free</button><small><span class="tiplbl">Tip</span> Tags are a guide. Always check food labels for allergies.</small></div>
     <form class="srch" id="srchForm" role="search">
       <label for="srchIn" style="position:absolute;left:-9999px">Search recipes</label>
       <input id="srchIn" type="search" placeholder="Search recipes or ingredients, like eggs or pasta" autocomplete="off">
@@ -287,7 +287,7 @@ figure.food .ph{height:160px;border-radius:16px;background:var(--rec);display:gr
     <div class="srs" id="srs" style="margin-top:16px"></div>
     <div class="srs" id="favs" hidden></div>
     <button type="button" id="moreRec" class="askai" style="margin-top:18px" hidden>Show more recipes</button>
-    <p class="lead" style="margin-top:18px;font-size:17px">Always cook eggs until set and heat leftovers like chicken until steaming hot. Ask an adult before using the stove if you're new to cooking.</p>
+    <p class="lead tipline" style="margin-top:18px;font-size:17px"><span class="tiplbl">Safety tip</span> Always cook eggs until set and heat leftovers like chicken until steaming hot. Ask an adult before using the stove if you're new to cooking.</p>
   </div>
 </section>
 
@@ -314,12 +314,30 @@ figure.food .ph{height:160px;border-radius:16px;background:var(--rec);display:gr
 .celbox button{background:var(--deep);color:#fff;font-size:22px;margin-top:8px}
 footer{padding-block:24px 90px;color:var(--soft);font-size:17px}
 </style>
+<style>
+#facts{background:var(--minty)}
+.facts{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:18px}
+.fact{border-radius:22px;padding:20px 22px;display:flex;flex-direction:column;gap:8px;position:relative;box-shadow:0 4px 0 rgba(45,35,64,.06)}
+.fact:nth-child(odd){transform:rotate(-1deg)}.fact:nth-child(even){transform:rotate(1deg)}
+.fact h3{font-size:20px;font-weight:800;line-height:1.2}
+.fact p{margin:0;font-size:16px;color:#4a3f5c}
+.fact.mint{background:#C9F2DD}.fact.lemon{background:#FFF3C4}.fact.pink{background:#FFDBE8}.fact.lav{background:#E6DFFD}
+.ficon{position:absolute;top:-14px;right:16px;font-size:34px;line-height:1;filter:drop-shadow(0 3px 3px rgba(0,0,0,.15))}
+</style>
+<section class="band" id="facts">
+  <div class="wrap">
+    <div class="sechead"><span class="num">★</span><div><p class="tagline">did you know?</p><h2>Fridge tips &amp; fun facts</h2></div></div>
+    <p class="lead">Little tricks that help food last longer, so less of it ends up in the trash.</p>
+    <div class="facts"><div class="fact mint"><div class="ficon" aria-hidden="true">🌿</div><span class="tiplbl">Fridge tip</span><h3>Herbs last longer like flowers</h3><p>Stand parsley or cilantro in a glass of water in the fridge, stems down.</p></div><div class="fact lemon"><div class="ficon" aria-hidden="true">🍌</div><span class="tiplbl fun">Fun fact</span><h3>Bananas ripen their neighbours</h3><p>They give off a gas called ethylene that makes nearby fruit ripen faster.</p></div><div class="fact mint"><div class="ficon" aria-hidden="true">🥬</div><span class="tiplbl">Fridge tip</span><h3>Wake up wilted lettuce</h3><p>Soak limp lettuce or celery in ice-cold water for 10 to 15 minutes and it crisps right up.</p></div><div class="fact pink"><div class="ficon" aria-hidden="true">🥚</div><span class="tiplbl fun">Fun fact</span><h3>The egg float test</h3><p>Fresh eggs sink in a bowl of water. Older eggs stand up, because their air pocket grows. If one floats, toss it.</p></div><div class="fact lav"><div class="ficon" aria-hidden="true">📦</div><span class="tiplbl">Fridge tip</span><h3>Old food to the front</h3><p>Put new groceries at the back so older food gets eaten first. Chefs call it “first in, first out”.</p></div><div class="fact lemon"><div class="ficon" aria-hidden="true">🍚</div><span class="tiplbl fun">Fun fact</span><h3>Leftover rice is a secret weapon</h3><p>Day-old rice makes better fried rice: it’s drier, so it fries instead of going mushy.</p></div><div class="fact lav"><div class="ficon" aria-hidden="true">🍞</div><span class="tiplbl">Freezer tip</span><h3>Freeze your bread</h3><p>Sliced bread keeps for months in the freezer, and you can toast it straight from frozen.</p></div><div class="fact pink"><div class="ficon" aria-hidden="true">🌡️</div><span class="tiplbl">Safety tip</span><h3>Keep it cold</h3><p>Your fridge should be 4 °C (40 °F) or colder to keep food safe.</p></div></div>
+  </div>
+</section>
+
 <div id="timers" class="timers" hidden aria-live="polite"></div>
 <div id="heard" class="heard" hidden aria-live="polite"></div>
 <button type="button" id="micBtn" class="micb" hidden aria-pressed="false">Voice</button>
 <div id="toast" class="toast" hidden role="status"></div>
 <div id="celebrate" class="cel" hidden role="dialog" aria-modal="true" aria-labelledby="celebrateText"><div class="celbox"><div class="bigstar" aria-hidden="true">★</div><p id="celebrateText"></p><button type="button" id="celebrateOk">Yay!</button></div></div>
-<footer class="wrap">Fridge Chef — made for AI hack day. Recipes are AI suggestions; check allergies and cook food safely.</footer>
+<footer class="wrap"><p class="fhead">Fridge Chef</p><p>Cook what you have. Waste less. Eat well.</p><p class="fsmall"><span class="tiplbl">Safety tip</span> Recipes are suggestions: always check for allergies and cook food until it’s safe to eat.</p></footer>
 
 <style>
 /* ===== neat, same-size boxes ===== */
@@ -371,6 +389,25 @@ footer{padding-block:24px 90px;color:var(--soft);font-size:17px}
 .card.toprec{outline:4px solid var(--deep);outline-offset:-4px;position:relative}
 .topb{position:absolute;top:-14px;left:20px;background:var(--deep);color:#fff;font-weight:800;font-size:15px;padding:4px 14px;border-radius:999px;box-shadow:0 4px 10px rgba(194,69,106,.3)}
 .cards{padding-top:14px}
+</style>
+<style>
+.sr.hasimg summary{grid-template-columns:76px minmax(0,1fr) auto!important}
+.sr.hasimg summary .thumb{grid-column:1;grid-row:1/3;width:76px;height:76px;border-radius:16px;object-fit:cover;align-self:center;box-shadow:0 3px 8px rgba(0,0,0,.12)}
+.sr.hasimg summary .srt,.sr.hasimg summary .srm,.sr.hasimg summary .aitag{grid-column:2}
+.sr.hasimg summary::after{grid-column:3}
+.sr[open].hasimg summary .thumb{display:none}
+.sr[open].hasimg summary{grid-template-columns:minmax(0,1fr) auto!important}
+.sr[open].hasimg summary .srt,.sr[open].hasimg summary .srm{grid-column:1}
+.sr[open].hasimg summary::after{grid-column:2}
+</style>
+<style>
+.tiplbl{display:inline-block;font-family:'Nunito',sans-serif;font-style:normal;font-size:12px;font-weight:800;letter-spacing:.02em;background:#C2456A;color:#fff;border-radius:999px;padding:2px 10px;margin-right:6px;vertical-align:2px}
+.tiplbl.fun{background:#7B62E0}
+.fact .tiplbl{align-self:flex-start}
+footer{display:flex;flex-direction:column;gap:4px;text-align:center;align-items:center}
+footer p{margin:0}
+footer .fhead{font-family:'Dancing Script',cursive;font-size:30px;font-weight:700;color:var(--deep)}
+footer .fsmall{font-size:14px;max-width:40em}
 </style>
 <script>
 {
@@ -591,7 +628,7 @@ async function scanPhoto(scroll = true){
     const list = (out?.ingredients || []).filter(i => i && i.name).map(i => ({ name: String(i.name).toLowerCase(), amount: i.amount ? String(i.amount) : '', maybe: i.sure === false }));
     const guesses = list.filter(i => i.maybe).length;
     if (!list.length){ msg.textContent = "I couldn't spot any food. Try a clearer, brighter photo, or add items by hand below."; }
-    else msg.textContent = `Found ${list.length} ingredients` + (guesses ? `, including ${guesses} best guess${guesses > 1 ? 'es' : ''} for blurry items. Check the ones marked "maybe".` : '!') + (out?.blurry && out?.tip ? ` Tip: ${out.tip}` : '');
+    else msg.textContent = `Found ${list.length} ingredients` + (guesses ? `, including ${guesses} best guess${guesses > 1 ? 'es' : ''} for blurry items. Check the ones marked "maybe".` : '!') + (out?.blurry && out?.tip ? ` 📸 Photo tip: ${out.tip}` : '');
     state.ingredients = list; state.recipes = []; state.steps = {};
     renderTags(); $('ingSec').hidden = false; $('recSec').hidden = true; setStep(2);
     if (scroll) $('ingSec').scrollIntoView({ behavior: 'smooth' });
@@ -795,7 +832,7 @@ function filterRecipes(){
   const left = hits.length - showLimit, more = $('moreRec');
   more.hidden = favMode || hits.length <= 6;
   more.textContent = left > 0 ? `Show more recipes (${left} more)` : 'Show fewer recipes';
-  if (!q){ $('srchMsg').textContent = ''; $('aiFind').hidden = true; return; }
+  if (!q){ $('srchMsg').textContent = ''; $('aiFind').hidden = true; if (typeof thumbVisible === 'function') setTimeout(thumbVisible); return; }
   const other = favMode ? 0 : all.filter(c => c.dataset.cat !== curCat && match(c)).length;
   const word = { 'Breakfast': 'breakfast', 'Lunch & dinner': 'lunch and dinner', 'Desserts': 'dessert', 'Favourites': 'favourite' }[curCat];
   const nHits = favMode ? [...document.querySelectorAll('#favs .sr')].filter(match).length : hits.length;
@@ -803,6 +840,7 @@ function filterRecipes(){
   $('aiFindBtn').textContent = `Ask the AI for a "${raw}" recipe`;
   $('onlineBtn').textContent = `Search online for "${raw}"`;
   $('aiFind').hidden = false;
+  if (typeof thumbVisible === 'function') thumbVisible();
 }
 $('moreRec').addEventListener('click', () => {
   const total = [...$('srs').querySelectorAll('.sr')].filter(c => c.dataset.cat === curCat && (!lastQ || c.textContent.toLowerCase().includes(lastQ))).length;
@@ -1129,6 +1167,7 @@ const SIMPLE = [
 "Add cocoa or peanut butter for a flavour and blend again.",
 "Eat straight away for soft-serve, or freeze for 20 minutes for a firmer scoop."]]
 ];
+const PHOTO_HINT = {"Banana oat pancakes": "Banana Pancakes", "Cheesy scrambled eggs on toast": "Bread omelette", "French toast": "Torrijas", "Breakfast burrito": "Chicken Enchilada Casserole", "Berry banana smoothie": "Creamy mango smoothie", "Peanut butter banana oatmeal": "Jamaican Cornmeal Porridge", "Yogurt parfait": "Eton Mess", "Avocado toast with egg": "Salmon Eggs Eggs Benedict", "Blueberry muffins": "Blueberry & lemon friands", "Egg muffin cups": "Provençal Omelette Cake", "Breakfast potato hash": "Breakfast Potatoes", "Quick quesadilla": "Empanadas Fritas de Queso", "Grilled cheese sandwich": "Grilled Mac and Cheese Sandwich", "Tuna salad sandwich": "Tuna Nicoise", "Chicken Caesar wrap": "Shawarma", "Veggie omelette": "Spanish Tortilla", "Veggie fried rice": "Chicken Fried Rice", "Guacamole": "Avocado dip with new potatoes", "Tomato spinach pasta": "Spicy Arrabiata Penne", "Chicken stir-fry": "Stir-fried chicken with chillies & basil", "Sausage and veggie traybake": "Honey Balsamic Chicken with Crispy Broccoli & Potatoes", "Beef tacos": "Crock Pot Chicken Baked Tacos", "Creamy mushroom pasta": "Fettuccine Alfredo", "Chicken noodle soup": "Rosol (Polish Chicken Soup)", "Lemon baked salmon with potatoes": "Baked salmon with fennel & tomatoes", "Black bean chili": "Vegetarian Chilli", "Naan bread pizza": "Turkish lahmacun", "Creamy tomato soup": "Thai pumpkin soup", "Chicken fajitas": "Chickpea Fajitas", "Pesto pasta with peas": "Squash linguine", "Chocolate mug cake": "Chocolate Gateau", "No-bake energy bites": "Spanish fig & almond balls", "Chocolate chip cookies": "Honey Cookies", "Fudgy brownies": "Chocolate Raspberry Brownies", "Apple crumble": "Apple & Blackberry Crumble", "Crispy rice squares": "Chocolate Caramel Crispy", "Chocolate-dipped strawberries": "Strawberries Romanoff", "Peanut butter cookies": "Peanut Butter Cookies", "Baked cinnamon apples": "Tarte Tatin", "No-bake cheesecake cups": "New York cheesecake", "Banana nice cream": "Grape Nut Ice Cream"};
 const FRAC = { 0.25:'¼', 0.33:'⅓', 0.5:'½', 0.67:'⅔', 0.75:'¾' };
 function fmtAmt(x){
   if (x >= 20) return String(Math.round(x / 5) * 5);
@@ -1145,7 +1184,7 @@ function renderSimple(){
     const k = n / base;
     const plural = (name, amt) => name.replace(/\{(\w+)\}/g, (_, end) => amt > 1.01 ? end : '');
     const li = ing.map(([q, u, name]) => `<li>${q == null ? esc(name) : `<b>${fmtAmt(q * k)}${u ? ' ' + esc(u) : ''}</b> ${esc(plural(name, q * k))}`}</li>`).join('');
-    return `<details class="sr" data-cat="${esc(cat)}" data-i="${idx}"><summary><span class="srt">${esc(t)}</span><span class="srm">${esc(tm)} · Serves ${n}</span></summary><h4>You need</h4><ul>${li}</ul><h4>Steps</h4><ol>${st.map(x => `<li>${esc(x)}</li>`).join('')}</ol></details>`;
+    return `<details class="sr" data-cat="${esc(cat)}" data-i="${idx}" data-hint="${esc(PHOTO_HINT[t] || '')}"><summary><span class="srt">${esc(t)}</span><span class="srm">${esc(tm)} · Serves ${n}</span></summary><h4>You need</h4><ul>${li}</ul><h4>Steps</h4><ol>${st.map(x => `<li>${esc(x)}</li>`).join('')}</ol></details>`;
   }).join('');
   const mine = state.ingredients.length > 0;
   $('srs').querySelectorAll('.sr').forEach(c => {
@@ -1487,6 +1526,47 @@ document.querySelectorAll('.steps a').forEach(a => a.addEventListener('click', e
   const t = document.querySelector(a.getAttribute('href'));
   if (t && t.closest('section')?.hidden){ e.preventDefault(); toast(a.id === 's3' ? 'Get recipes from your ingredients first' : 'Scan a photo or tap "Type my ingredients instead" first'); }
 }));
+
+/* real food photos (Vercel only: claude.ai pages can't load pictures from other sites) */
+const photoCache = new Map();
+async function getPhoto(title, hint = ''){
+  if (!ONLINE || !title) return null;
+  const key = title + '|' + hint;
+  if (!photoCache.has(key)) photoCache.set(key, fetch('/api/recipes?photo=' + encodeURIComponent(title) + (hint ? '&hint=' + encodeURIComponent(hint) : '')).then(r => r.ok ? r.json() : null).catch(() => null));
+  const p = await photoCache.get(key);
+  return p && p.image && p.image.startsWith('https://') ? p : null;
+}
+const capText = (p, title) => (p.exact || String(p.match).toLowerCase() === title.toLowerCase()) ? 'Real photo from TheMealDB' : `Real photo of a similar dish: ${p.match} (TheMealDB)`;
+async function addPhoto(el, title, before, hint = ''){
+  if (!ONLINE || el.querySelector('figure.food')) return;
+  const fig = document.createElement('figure'); fig.className = 'food loading';
+  const ph = document.createElement('div'); ph.className = 'ph'; ph.textContent = 'Finding a photo...'; fig.append(ph);
+  before ? el.insertBefore(fig, before) : el.append(fig);
+  const p = await getPhoto(title, hint);
+  if (!p){ fig.remove(); return; }
+  const img = document.createElement('img'); img.alt = 'Photo of ' + (p.match || title); img.src = p.image;
+  img.onerror = () => fig.remove();
+  img.onload = () => { fig.classList.remove('loading'); ph.remove(); };
+  const cap = document.createElement('figcaption'); cap.textContent = capText(p, title);
+  fig.append(img, cap);
+}
+document.addEventListener('toggle', e => {
+  const d = e.target;
+  if (!(d instanceof HTMLDetailsElement) || !d.open || !d.classList.contains('sr') || d.querySelector('img.pic')) return;
+  addPhoto(d, d.querySelector('.srt')?.textContent, d.querySelector('h4'), d.dataset.hint || '');
+}, true);
+/* a real photo on each recipe tile */
+async function addThumb(d){
+  if (!ONLINE || d.dataset.thumb) return;
+  d.dataset.thumb = 'loading';
+  const title = d.querySelector('.srt')?.textContent || '';
+  const p = await getPhoto(title, d.dataset.hint || '');
+  if (!p){ d.dataset.thumb = 'none'; return; }
+  const img = document.createElement('img'); img.className = 'thumb'; img.loading = 'lazy'; img.alt = 'Photo of ' + (p.match || title); img.src = p.image;
+  img.onerror = () => { img.remove(); d.classList.remove('hasimg'); };
+  d.querySelector('summary').prepend(img); d.classList.add('hasimg'); d.dataset.thumb = 'done';
+}
+function thumbVisible(){ if (ONLINE) document.querySelectorAll('#srs .sr:not([hidden]), #favs .sr:not([hidden])').forEach(addThumb); }
 
 /* keep progress across page reloads */
 const hot = window.claude?.hot;

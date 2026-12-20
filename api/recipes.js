@@ -39,7 +39,13 @@ function clean(meal) {
 }
 
 const STOP = new Set(['with','and','the','a','of','on','in','quick','easy','simple','homemade','cheesy','creamy','baked','one','pan','style','my','fresh','spicy','sweet','lemon','garlic']);
-async function findPhoto(title) {
+async function findPhoto(title, hint) {
+  if (hint) {
+    // a real dish name chosen for this recipe: use it when TheMealDB has it
+    const m = await get('search.php?s=' + encodeURIComponent(hint));
+    const hit = m.find(x => x.strMealThumb && x.strMeal.toLowerCase() === hint.toLowerCase()) || m.find(x => x.strMealThumb && x.strMeal.toLowerCase().includes(hint.toLowerCase()));
+    if (hit) return { image: hit.strMealThumb, match: hit.strMeal, exact: hit.strMeal.toLowerCase() === title.toLowerCase() };
+  }
   const tries = [title];
   const words = title.toLowerCase().replace(/[^a-z\s]/g, ' ').split(/\s+/).filter(w => w.length > 2 && !STOP.has(w));
   words.sort((a, b) => b.length - a.length).forEach(w => tries.push(w));
@@ -55,9 +61,10 @@ async function findPhoto(title) {
 
 module.exports = async (req, res) => {
   const photo = String(req.query?.photo || '').trim().slice(0, 80);
+  const hint = String(req.query?.hint || '').trim().slice(0, 80);
   if (photo) {
     try {
-      const p = await findPhoto(photo);
+      const p = await findPhoto(photo, hint);
       res.setHeader('Cache-Control', 's-maxage=86400');
       res.status(200).json(p && p.image.startsWith('https://') ? p : { image: '' });
     } catch (e) { res.status(502).json({ code: 'upstream_error', image: '' }); }
