@@ -15,6 +15,18 @@ Made for AI hack day.
 - **Use it up first:** tap an ingredient that is about to go bad to mark it "use soon", and the recipes will use it first. Each card shows what it saves from the trash.
 - **Read aloud:** tap "Read aloud" on a recipe and each step is spoken, so you can cook without touching your phone. It keeps reading as you move to the next step.
 
+## More features
+
+- **Cooking timers:** any step with a time gets a "Start timer" button. Timers beep when done.
+- **Food saved counter:** tap "Done" on a fridge recipe to count the meals cooked and the foods used up and saved from the trash.
+- **Favourites:** save any recipe and find it in the Favourites tab.
+- **Diet filters:** show only vegetarian, nut-free or dairy-free recipes. The AI follows these too.
+- **Difficulty labels:** Easy, Medium or Hard on every recipe.
+- **My week:** add recipes to any day of the week.
+- **Voice:** tap Voice and say "next step", "read it", "start timer", "add eggs" or "search pancakes".
+- **Kids mode:** bigger text, "Ask an adult" tips on hot or sharp steps, and stars for every recipe cooked.
+- **Share:** copy a recipe to send to a friend.
+
 ## Files
 
 - `index.html`: the whole app (HTML, CSS and JavaScript in one file)

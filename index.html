@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Fridge Chef</title>
-<meta name="claude:search" content="Fridge Chef turns a photo of your fridge into three recipes you can cook right now. Upload a photo or use the sample fridge, fix the ingredient list the AI finds, pick your time and foods to avoid, mark food that is about to go bad so recipes use it first, then cook step by step with each step read out loud. Also has a simple recipes split into Breakfast, Lunch and dinner, and Desserts sections, all under an hour, that scale to how many people are eating, and can ask the AI for any recipe or search a free online recipe database. Cooking app with flowing cursive text and a colour picker for blue, pastel, mint, lavender or sunset themes, phone-first, like a recipe finder or what-can-I-cook tool.">
+<meta name="claude:search" content="Fridge Chef turns a photo of your fridge into three recipes you can cook right now. Upload a photo or use the sample fridge, fix the ingredient list the AI finds, pick your time and foods to avoid, mark food that is about to go bad so recipes use it first, then cook step by step with each step read out loud. Also has a simple recipes split into Breakfast, Lunch and dinner, and Desserts sections, all under an hour, that scale to how many people are eating, and can ask the AI for any recipe or search a free online recipe database. Includes cooking timers, favourites, diet filters, difficulty labels, a weekly meal planner, voice control, kids mode, sharing and a food-saved counter. Cooking app with flowing cursive text and a colour picker for blue, pastel, mint, lavender or sunset themes, phone-first, like a recipe finder or what-can-I-cook tool.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -64,6 +64,7 @@ header{background:var(--hd);color:var(--hdink)}
   <div class="wrap top">
     <div class="logo"><svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><rect x="7" y="2" width="20" height="30" rx="4" fill="#fff"/><line x1="7" y1="13" x2="27" y2="13" style="stroke:var(--deep)" stroke-width="2"/><rect x="10" y="6" width="2.5" height="4" rx="1" style="fill:var(--deep)"/><rect x="10" y="17" width="2.5" height="6" rx="1" style="fill:var(--deep)"/></svg>Fridge Chef</div>
     <div class="pal" role="group" aria-label="Colour theme"><button type="button" data-pal="blue" aria-label="Blue colours" aria-pressed="true" style="background:linear-gradient(135deg,#cfe4fb 50%,#1f5fa8 50%)"></button><button type="button" data-pal="pastel" aria-label="Pastel colours" aria-pressed="false" style="background:linear-gradient(135deg,#ffd9d1 50%,#c4553f 50%)"></button><button type="button" data-pal="mint" aria-label="Mint colours" aria-pressed="false" style="background:linear-gradient(135deg,#cdeedd 50%,#1f7a52 50%)"></button><button type="button" data-pal="lavender" aria-label="Lavender colours" aria-pressed="false" style="background:linear-gradient(135deg,#e3dafb 50%,#5b3fb0 50%)"></button><button type="button" data-pal="sunset" aria-label="Sunset colours" aria-pressed="false" style="background:linear-gradient(135deg,#ffe0b8 50%,#c2571a 50%)"></button></div>
+    <button type="button" id="kidsBtn" class="kidsb" aria-pressed="false">Kids mode</button>
     <div class="steps" aria-label="Progress"><span id="s1" class="on">1 Photo</span><span id="s2">2 Ingredients</span><span id="s3">3 Recipes</span></div>
   </div>
   <div class="wrap hero">
@@ -78,6 +79,8 @@ header{background:var(--hd);color:var(--hdink)}
         <button class="ghost" id="typeBtn">Type my ingredients instead</button>
       </div>
       <p id="heroMsg" role="status" aria-live="polite" style="font-size:18px;min-height:1.5em;margin-top:12px"></p>
+      <p id="stats" class="stats"></p>
+      <p id="stars" class="starsline" hidden></p>
     </div>
     <label class="drop" id="drop" for="file">
       <div id="dropInner">
@@ -200,12 +203,33 @@ section.band{padding-block:40px}
 .serv button{background:var(--b2);color:var(--hdink);width:44px;height:44px;padding:0;font-size:24px;line-height:1}
 .servn{font-size:28px;min-width:1.4em;text-align:center}
 #aiSrs:empty{display:none}
-.cats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:4px 0 18px}
+.cats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:4px 0 18px}
 .cats button{background:var(--bg);color:var(--hdink);border:2px solid var(--line);border-radius:18px;font-size:24px;padding:14px 8px;min-height:64px}
 .cats button span{display:block;font-size:16px;font-weight:500;color:var(--soft)}
 .cats button[aria-selected=true]{background:var(--b1);border-color:var(--b1)}
 .cats button[aria-selected=true] span{color:var(--hdink)}
-@media(max-width:480px){.cats button{font-size:20px}}
+@media(max-width:640px){.cats{grid-template-columns:repeat(2,minmax(0,1fr))}.cats button{font-size:20px}}
+.diet{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 16px}
+.diet button{background:var(--bg);color:var(--hdink);border:2px solid var(--line);font-weight:500}
+.diet button[aria-pressed=true]{background:var(--b2);border-color:var(--deep)}
+.diet small{flex-basis:100%;color:var(--soft);font-size:15px}
+.tags2{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 2px}
+.tags2 span{font-size:15px;padding:2px 10px;border-radius:999px;background:var(--rec);color:var(--hdink)}
+.tags2 .diff{font-weight:700}
+.tags2 .d-easy{background:#d8f3dc}.tags2 .d-medium{background:#fff1c2}.tags2 .d-hard{background:#ffd9d1}
+.card .tags2 span{color:#222}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 14px}
+.acts button,.acts select{background:var(--bg);color:var(--hdink);border:2px solid var(--line);border-radius:999px;min-height:44px;padding:8px 14px;font:inherit;font-size:17px}
+.card .acts button,.card .acts select{background:#fff;color:#222}
+.acts [data-act=fav][aria-pressed=true]{background:var(--b1);border-color:var(--b1)}
+.acts [data-act=made]{background:var(--b2)}
+.vh{position:absolute;left:-9999px}
+.tmr{background:var(--b2);color:var(--hdink);font-size:16px;min-height:36px;padding:4px 12px;margin-left:6px;vertical-align:middle}
+.adult{display:none;font-size:14px;font-weight:700;background:#ffd9d1;color:#7a2416;padding:1px 8px;border-radius:999px}
+body.kids .adult{display:inline-block}
+body.kids{font-size:21px}
+body.kids .cats button,body.kids .srt{font-size:28px}
+body.kids button{min-height:52px}
 .srch{display:flex;gap:8px;margin-bottom:8px}
 .srch input{flex:1;font-size:19px;padding:12px 16px;border-radius:14px;border:2px solid var(--line);background:var(--bg);color:var(--ink);min-height:48px}
 .srch button,.askai{background:var(--deep);color:#fff}
@@ -233,7 +257,9 @@ figure.food .ph{height:160px;border-radius:16px;background:var(--rec);display:gr
       <button type="button" role="tab" data-cat="Breakfast" aria-selected="true">Breakfast <span></span></button>
       <button type="button" role="tab" data-cat="Lunch & dinner" aria-selected="false">Lunch &amp; dinner <span></span></button>
       <button type="button" role="tab" data-cat="Desserts" aria-selected="false">Desserts <span></span></button>
+      <button type="button" role="tab" data-cat="Favourites" aria-selected="false">♥ Favourites <span></span></button>
     </div>
+    <div class="diet" role="group" aria-label="Diet filters"><span>Show only:</span><button type="button" data-diet="veg" aria-pressed="false">Vegetarian</button><button type="button" data-diet="nonuts" aria-pressed="false">No nuts</button><button type="button" data-diet="nodairy" aria-pressed="false">Dairy-free</button><small>Tags are a guide. Always check labels for allergies.</small></div>
     <form class="srch" id="srchForm" role="search">
       <label for="srchIn" style="position:absolute;left:-9999px">Search recipes</label>
       <input id="srchIn" type="search" placeholder="Search recipes or ingredients, like eggs or pasta" autocomplete="off">
@@ -245,14 +271,52 @@ figure.food .ph{height:160px;border-radius:16px;background:var(--rec);display:gr
     <div class="serv" role="group" aria-label="How many people"><span>Cooking for</span><button type="button" data-serv="-1" aria-label="Fewer people">−</button><b class="servn" aria-live="polite">2</b><button type="button" data-serv="1" aria-label="More people">+</button><span class="servl">people</span></div>
     <div class="srs" id="aiSrs"></div>
     <div class="srs" id="srs" style="margin-top:16px"></div>
+    <div class="srs" id="favs" hidden></div>
     <button type="button" id="moreRec" class="askai" style="margin-top:18px" hidden>Show more recipes</button>
     <p class="lead" style="margin-top:18px;font-size:17px">Always cook eggs until set and heat leftovers like chicken until steaming hot. Ask an adult before using the stove if you're new to cooking.</p>
   </div>
 </section>
 
+<section class="band" id="planner">
+  <div class="wrap">
+    <h2>My week</h2>
+    <p class="lead">Use "Add to my week…" on any recipe to plan your meals with what you have. Your plan, favourites and food-saved counter are kept on this device.</p>
+    <div id="week" class="week"></div>
+  </div>
+</section>
+
 <style>
-footer{padding-block:24px;color:var(--soft);font-size:17px}
+.week{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:14px}
+.day{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:12px}
+.day h3{font-size:24px;margin-bottom:8px}
+.sr.mini .srt{font-size:21px}.sr.mini{padding:2px 12px;margin-bottom:8px}
+.stats{font-size:19px;margin:6px 0 0;max-width:34em}
+.starsline{font-size:26px;font-weight:700;margin:4px 0 0}
+.kidsb{background:rgba(255,255,255,.6);color:var(--hdink);border:2px solid var(--hdink);font-size:17px;min-height:40px;padding:6px 14px}
+.kidsb[aria-pressed=true]{background:var(--deep);color:#fff;border-color:var(--deep)}
+.timers{position:fixed;left:12px;bottom:12px;z-index:20;display:grid;gap:8px;max-width:min(92vw,320px)}
+.timer{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--hdink);color:#fff;border-radius:16px;padding:10px 14px;box-shadow:0 6px 20px rgba(0,0,0,.25)}
+.timer b{font-size:26px;display:block}.timer small{font-size:15px;opacity:.85}
+.timer button{background:#fff;color:#222;min-height:40px}
+.timer.ring{background:#d1342f;animation:pulse 1s infinite}
+@keyframes pulse{50%{transform:scale(1.04)}}
+.micb{position:fixed;right:12px;bottom:12px;z-index:20;background:var(--deep);color:#fff;box-shadow:0 6px 20px rgba(0,0,0,.25);font-size:20px;padding:12px 22px}
+.micb[aria-pressed=true]{background:#d1342f}
+.heard{position:fixed;right:12px;bottom:74px;z-index:20;background:var(--bg);color:var(--ink);border:2px solid var(--line);border-radius:16px;padding:8px 14px;max-width:min(80vw,340px);box-shadow:0 6px 20px rgba(0,0,0,.15)}
+.toast{position:fixed;left:50%;transform:translateX(-50%);top:14px;z-index:30;background:var(--hdink);color:#fff;border-radius:999px;padding:10px 20px;box-shadow:0 6px 20px rgba(0,0,0,.25);max-width:90vw;text-align:center}
+.cel{position:fixed;inset:0;z-index:40;background:rgba(0,0,0,.45);display:grid;place-items:center;padding:20px}
+.cel[hidden]{display:none}
+.celbox{background:var(--bg);color:var(--ink);border-radius:28px;padding:28px;max-width:380px;text-align:center}
+.bigstar{font-size:90px;line-height:1;color:#f2b705;animation:pop .6s ease-out}
+@keyframes pop{0%{transform:scale(.2) rotate(-40deg)}70%{transform:scale(1.2)}100%{transform:scale(1)}}
+.celbox button{background:var(--deep);color:#fff;font-size:22px;margin-top:8px}
+footer{padding-block:24px 90px;color:var(--soft);font-size:17px}
 </style>
+<div id="timers" class="timers" hidden aria-live="polite"></div>
+<div id="heard" class="heard" hidden aria-live="polite"></div>
+<button type="button" id="micBtn" class="micb" hidden aria-pressed="false">Voice</button>
+<div id="toast" class="toast" hidden role="status"></div>
+<div id="celebrate" class="cel" hidden role="dialog" aria-modal="true" aria-labelledby="celebrateText"><div class="celbox"><div class="bigstar" aria-hidden="true">★</div><p id="celebrateText"></p><button type="button" id="celebrateOk">Yay!</button></div></div>
 <footer class="wrap">Fridge Chef — made for AI hack day. Recipes are AI suggestions; check allergies and cook food safely.</footer>
 
 <script>
@@ -525,9 +589,10 @@ async function makeRecipes(different){
       `Assume they also have basic pantry items: salt, pepper, cooking oil, water.\n` +
       `Time available: ${state.time} minutes total.\n` +
       (avoid ? `They must avoid: ${avoid}. Never include these.\n` : '') +
+      (dietText() ? dietText() + '\n' : '') + (kidsText() ? kidsText() + '\n' : '') +
       (soonList.length ? `IMPORTANT: these are about to go bad, so every recipe should use as many of them as possible: ${soonList.join(', ')}.\n` : '') +
       `Suggest 3 different, realistic recipes that use MOSTLY their ingredients and fit the time. Cook for ${state.servings} ${state.servings === 1 ? 'person' : 'people'} and give ingredient amounts for that many. Write 5 to 7 clear, descriptive steps for a beginner: say what heat to use, how long, and what it should look like when done.${prev}\n` +
-      `Reply ONLY with JSON: {"recipes":[{"title":"","time":"25 min","servings":2,"why":"one short sentence","ingredients":["2 eggs","1 cup spinach"],"uses":["eggs"],"usesUp":["spinach"],"missing":["soy sauce"],"steps":["..."]}]}. "usesUp" lists which of the about-to-go-bad items the recipe uses ([] if none). "missing" lists only items they do not have; use [] if none.`,
+      `Reply ONLY with JSON: {"recipes":[{"title":"","time":"25 min","servings":2,"why":"one short sentence","difficulty":"Easy","ingredients":["2 eggs","1 cup spinach"],"uses":["eggs"],"usesUp":["spinach"],"missing":["soy sauce"],"steps":["..."]}]}. "usesUp" lists which of the about-to-go-bad items the recipe uses ([] if none). "missing" lists only items they do not have; use [] if none.`,
       { modelTier: 'default' });
     const recs = (out?.recipes || []).filter(r => r && r.title && Array.isArray(r.steps)).slice(0,3);
     if (!recs.length) throw { code: 'empty' };
@@ -568,18 +633,21 @@ function renderRecipes(){
   if (tts){ tts.stop(); speakingCard = pendingCard = -1; }
   markSay();
   if (typeof addPhoto === 'function') $('cards').querySelectorAll('.card').forEach(c => addPhoto(c, state.recipes[+c.dataset.n].title, c.querySelector('.meta')));
+  $('cards').querySelectorAll('.card').forEach(c => enhanceCard(c, state.recipes[+c.dataset.n], { fridge: true }));
 }
 function drawStep(n){
   const r = state.recipes[n], i = state.steps[n] || 0;
   const card = $('cards').querySelector(`[data-n="${n}"]`);
   const box = card.querySelector('.stepbox');
-  box.innerHTML = `<div class="n">Step ${i+1} of ${r.steps.length}</div><div>${esc(r.steps[i])}</div>`;
+  const x = stepExtras(r.steps[i], r.title);
+  box.innerHTML = `<div class="n">Step ${i+1} of ${r.steps.length}</div><div>${x.adult}${esc(r.steps[i])}${x.tmr}</div>`;
   card.querySelector('[data-a=prev]').disabled = i === 0;
   card.querySelector('[data-a=next]').textContent = i >= r.steps.length - 1 ? 'Done! 🎉' : 'Next step';
 }
 $('cards').addEventListener('click', async e => {
   const b = e.target.closest('button'); if (!b) return;
   const n = +b.closest('.card').dataset.n, r = state.recipes[n], i = state.steps[n] || 0;
+  if (b.dataset.a === 'next' && i >= r.steps.length - 1){ if (!r._made){ r._made = true; madeIt(r, true); } return; }
   if (b.dataset.a === 'next' && i < r.steps.length - 1) state.steps[n] = i + 1;
   if (b.dataset.a === 'prev' && i > 0) state.steps[n] = i - 1;
   if (b.dataset.a === 'copy'){
@@ -603,19 +671,26 @@ let showLimit = 6, lastQ = '', curCat = 'Breakfast';
 function filterRecipes(){
   const raw = $('srchIn').value.trim(), q = raw.toLowerCase();
   if (q !== lastQ){ showLimit = 6; lastQ = q; }
-  const match = c => !q || c.textContent.toLowerCase().includes(q);
+  const match = c => (!q || c.textContent.toLowerCase().includes(q)) && dietOk(c);
+  const favMode = curCat === 'Favourites';
   document.querySelectorAll('#aiSrs .sr').forEach(c => c.hidden = !match(c));
+  $('favs').hidden = !favMode; $('srs').hidden = favMode;
+  document.querySelectorAll('#favs .sr').forEach(c => c.hidden = !match(c));
   const all = [...$('srs').querySelectorAll('.sr')];
-  const hits = all.filter(c => { const h = c.dataset.cat === curCat && match(c); if (!h) c.hidden = true; return h; });
-  document.querySelectorAll('.cats button').forEach(b => { b.querySelector('span').textContent = all.filter(c => c.dataset.cat === b.dataset.cat && match(c)).length + (q ? ' match' : ' recipes'); });
+  const hits = favMode ? [] : all.filter(c => { const h = c.dataset.cat === curCat && match(c); if (!h) c.hidden = true; return h; });
   hits.forEach((c, n) => { c.hidden = n >= showLimit; if (q && !c.hidden) c.open = false; });
+  document.querySelectorAll('.cats button').forEach(b => {
+    const n = b.dataset.cat === 'Favourites' ? [...document.querySelectorAll('#favs .sr')].filter(match).length : all.filter(c => c.dataset.cat === b.dataset.cat && match(c)).length;
+    b.querySelector('span').textContent = n + (q ? ' match' : b.dataset.cat === 'Favourites' ? ' saved' : ' recipes');
+  });
   const left = hits.length - showLimit, more = $('moreRec');
-  more.hidden = hits.length <= 6;
+  more.hidden = favMode || hits.length <= 6;
   more.textContent = left > 0 ? `Show more recipes (${left} more)` : 'Show fewer recipes';
   if (!q){ $('srchMsg').textContent = ''; $('aiFind').hidden = true; return; }
-  const other = all.filter(c => c.dataset.cat !== curCat && match(c)).length;
-  const word = { 'Breakfast': 'breakfast', 'Lunch & dinner': 'lunch and dinner', 'Desserts': 'dessert' }[curCat];
-  $('srchMsg').textContent = (hits.length ? `${hits.length} ${word} recipe${hits.length > 1 ? 's' : ''} match "${raw}".` : `No ${word} recipes match "${raw}".`) + (other ? ` ${other} more in the other sections.` : '');
+  const other = favMode ? 0 : all.filter(c => c.dataset.cat !== curCat && match(c)).length;
+  const word = { 'Breakfast': 'breakfast', 'Lunch & dinner': 'lunch and dinner', 'Desserts': 'dessert', 'Favourites': 'favourite' }[curCat];
+  const nHits = favMode ? [...document.querySelectorAll('#favs .sr')].filter(match).length : hits.length;
+  $('srchMsg').textContent = (nHits ? `${nHits} ${word} recipe${nHits > 1 ? 's' : ''} match "${raw}".` : `No ${word} recipes match "${raw}".`) + (other ? ` ${other} more in the other sections.` : '');
   $('aiFindBtn').textContent = `Ask the AI for a "${raw}" recipe`;
   $('onlineBtn').textContent = `Search online for "${raw}"`;
   $('aiFind').hidden = false;
@@ -635,8 +710,8 @@ $('aiFindBtn').addEventListener('click', async () => {
   btn.disabled = true; msg.textContent = `Finding a simple "${q}" recipe...`;
   try {
     const r = await s.json(
-      `Give one simple, beginner-friendly home recipe for: ${q}, with ingredient amounts for ${state.servings} ${state.servings === 1 ? 'person' : 'people'}. Use common ingredients and 4 to 7 short steps. Include any food safety step that matters (like cooking meat or eggs through). ` +
-      `Reply ONLY with JSON: {"title":"","time":"15 min","servings":"Serves ${state.servings}","ingredients":["2 eggs"],"steps":["..."]}`,
+      `Give one simple, beginner-friendly home recipe for: ${q}, with ingredient amounts for ${state.servings} ${state.servings === 1 ? 'person' : 'people'}. Use common ingredients and 4 to 7 short steps. Include any food safety step that matters (like cooking meat or eggs through). ${dietText()} ${kidsText()} ` +
+      `Reply ONLY with JSON: {"title":"","time":"15 min","difficulty":"Easy","servings":"Serves ${state.servings}","ingredients":["2 eggs"],"steps":["..."]}`,
       { modelTier: 'default' });
     if (!r || !r.title || !Array.isArray(r.steps)) throw { code: 'invalid_json' };
     const d = document.createElement('details'); d.className = 'sr ai'; d.open = true;
@@ -650,7 +725,7 @@ $('aiFindBtn').addEventListener('click', async () => {
     const h2 = document.createElement('h4'); h2.textContent = 'Steps'; const ol = document.createElement('ol');
     r.steps.forEach(x => { const li = document.createElement('li'); li.textContent = String(x); ol.append(li); });
     d.append(h1, ul, h2, ol);
-    $('aiSrs').prepend(d);
+    $('aiSrs').prepend(d); enhanceCard(d, r);
     msg.textContent = `Here's an AI recipe for "${q}". It's added at the top of the list.`;
     $('aiFind').hidden = true;
     d.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
@@ -957,12 +1032,13 @@ function fmtAmt(x){
 }
 function renderSimple(){
   const n = state.servings;
-  $('srs').innerHTML = SIMPLE.map(([t, cat, tm, base, ing, st]) => {
+  $('srs').innerHTML = SIMPLE.map(([t, cat, tm, base, ing, st], idx) => {
     const k = n / base;
     const plural = (name, amt) => name.replace(/\{(\w+)\}/g, (_, end) => amt > 1.01 ? end : '');
     const li = ing.map(([q, u, name]) => `<li>${q == null ? esc(name) : `<b>${fmtAmt(q * k)}${u ? ' ' + esc(u) : ''}</b> ${esc(plural(name, q * k))}`}</li>`).join('');
-    return `<details class="sr" data-cat="${esc(cat)}"><summary><span class="srt">${esc(t)}</span><span class="srm">${esc(tm)} · Serves ${n}</span></summary><h4>You need</h4><ul>${li}</ul><h4>Steps</h4><ol>${st.map(x => `<li>${esc(x)}</li>`).join('')}</ol></details>`;
+    return `<details class="sr" data-cat="${esc(cat)}" data-i="${idx}"><summary><span class="srt">${esc(t)}</span><span class="srm">${esc(tm)} · Serves ${n}</span></summary><h4>You need</h4><ul>${li}</ul><h4>Steps</h4><ol>${st.map(x => `<li>${esc(x)}</li>`).join('')}</ol></details>`;
   }).join('');
+  $('srs').querySelectorAll('.sr').forEach(c => { const [t, , tm, , , st] = SIMPLE[+c.dataset.i]; enhanceCard(c, { title: t, time: tm, servings: String(n), ingredients: [...c.querySelectorAll('ul li')].map(li => li.textContent), steps: st }); });
   filterRecipes();
 }
 function setServings(v){
@@ -983,6 +1059,290 @@ document.querySelectorAll('.cats button').forEach(b => b.addEventListener('click
   document.querySelectorAll('.cats button').forEach(x => x.setAttribute('aria-selected', x === b));
   filterRecipes();
 }));
+
+
+/* ===== saved data (this device only) ===== */
+const STORE_KEY = 'fridgechef-v1';
+let saved = { favs: [], plan: {}, stats: { meals: 0, used: 0, saved: 0, stars: 0 }, kids: false };
+try { const raw = localStorage.getItem(STORE_KEY); if (raw) saved = Object.assign(saved, JSON.parse(raw)); } catch(_){}
+function persist(){ try { localStorage.setItem(STORE_KEY, JSON.stringify(saved)); } catch(_){} }
+function toast(text){
+  const t = $('toast'); t.textContent = text; t.hidden = false;
+  clearTimeout(toast.t); toast.t = setTimeout(() => t.hidden = true, 2600);
+}
+
+/* ===== recipe helpers: difficulty, diet tags, sharing text ===== */
+const DAYS = ['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];
+const minutesOf = t => { const m = String(t || '').match(/\d+/); return m ? +m[0] : 30; };
+function difficultyOf(rec){
+  const d = String(rec.difficulty || '').toLowerCase();
+  if (/easy|medium|hard/.test(d)) return d[0].toUpperCase() + d.slice(1).replace(/[^a-z].*$/, '');
+  const m = minutesOf(rec.time);
+  return m <= 15 ? 'Easy' : m <= 30 ? 'Medium' : 'Hard';
+}
+function dietOf(rec){
+  const txt = (rec.title + ' ' + (rec.ingredients || []).join(' ')).toLowerCase();
+  const meat = /\b(chicken|beef|pork|sausages?|bacon|ham|tuna|salmon|fish|pepperoni|turkey|shrimp|prawns?|lamb|anchov\w*|chorizo|steak|meat|caesar|marshmallows?|gelatin)\b/.test(txt);
+  const nuts = /\b(peanuts?|almonds?|walnuts?|cashews?|pecans?|hazelnuts?|pistachios?|pesto|nuts?|granola)\b/.test(txt);
+  const dairy = /\b(milk|cheese|butter|cream|yogurt|yoghurt|parmesan|mozzarella|ghee)\b/.test(txt.replace(/(peanut|sunflower|nut) butter/g, ''));
+  return { veg: !meat, nonuts: !nuts, nodairy: !dairy };
+}
+function dietText(){
+  const on = [...document.querySelectorAll('.diet [aria-pressed=true]')].map(b => b.dataset.diet);
+  const words = { veg: 'vegetarian (no meat or fish)', nonuts: 'nut-free', nodairy: 'dairy-free' };
+  return on.length ? `It MUST be ${on.map(k => words[k]).join(', ')}.` : '';
+}
+const kidsText = () => saved.kids ? 'The cook is a kid working with an adult: use short, simple words and say "Ask an adult" for any step with the stove, oven, knife or hot food.' : '';
+function shareText(rec){
+  return `${rec.title}${rec.time ? ' (' + rec.time + ')' : ''}\n\nYou need:\n${(rec.ingredients || []).map(x => '- ' + x).join('\n')}\n\nSteps:\n${(rec.steps || []).map((s, k) => `${k + 1}. ${s}`).join('\n')}\n\nFrom Fridge Chef`;
+}
+const ADULT = /\b(oven|stove|knife|boil\w*|fry\w*|hot|pan|grill\w*|microwave|blender|sharp|cut|slice|chop\w*)\b/i;
+const MINS = /(\d+)\s*(?:(?:to|-|–)\s*\d+\s*)?(?:minutes?|mins?)\b/i;
+function stepExtras(step, title){
+  const m = String(step).match(MINS);
+  const adult = ADULT.test(step) ? '<span class="adult">Ask an adult</span> ' : '';
+  const tmr = m ? ` <button type="button" class="tmr" data-min="${+m[1]}" data-label="${esc(title)}">Start ${+m[1]} min timer</button>` : '';
+  return { adult, tmr };
+}
+
+/* ===== add tags, actions, timers and adult badges to any recipe card ===== */
+function actionsHTML(rec, opts = {}){
+  const isFav = saved.favs.some(f => f.title === rec.title);
+  return `<div class="acts">
+    <button type="button" data-act="fav" aria-pressed="${isFav}">${isFav ? '♥ Saved' : '♡ Favourite'}</button>
+    <label class="plan"><span class="vh">Add to my week</span><select data-act="plan"><option value="">Add to my week…</option>${DAYS.map(d => `<option>${d}</option>`).join('')}</select></label>
+    <button type="button" data-act="share">Share</button>
+    ${opts.fridge ? '' : '<button type="button" data-act="made">I made this!</button>'}
+  </div>`;
+}
+const RECS = new WeakMap();
+function enhanceCard(el, rec, opts = {}){
+  RECS.set(el, rec);
+  const diet = dietOf(rec);
+  Object.assign(el.dataset, { veg: diet.veg, nonuts: diet.nonuts, nodairy: diet.nodairy });
+  const tags = `<div class="tags2"><span class="diff d-${difficultyOf(rec).toLowerCase()}">${difficultyOf(rec)}</span>${diet.veg ? '<span>Vegetarian</span>' : ''}${diet.nonuts ? '<span>No nuts</span>' : ''}${diet.nodairy ? '<span>Dairy-free</span>' : ''}</div>`;
+  const anchor = el.querySelector('h4, .meta');
+  if (anchor && !el.querySelector('.tags2')) anchor.insertAdjacentHTML(anchor.matches('.meta') ? 'afterend' : 'beforebegin', tags);
+  el.querySelectorAll('ol > li').forEach((li, k) => {
+    if (li.dataset.done) return; li.dataset.done = 1;
+    const x = stepExtras(rec.steps?.[k] ?? li.textContent, rec.title);
+    if (x.adult) li.insertAdjacentHTML('afterbegin', x.adult);
+    if (x.tmr) li.insertAdjacentHTML('beforeend', x.tmr);
+  });
+  if (!el.querySelector('.acts')) el.insertAdjacentHTML('beforeend', actionsHTML(rec, opts));
+}
+function cardRecipe(el){
+  if (el.classList.contains('card')) return state.recipes[+el.dataset.n];
+  return RECS.get(el);
+}
+
+/* generic card for favourites, the weekly plan and AI or online recipes */
+function genericCard(rec){
+  const d = document.createElement('details'); d.className = 'sr';
+  const sum = document.createElement('summary');
+  const t = document.createElement('span'); t.className = 'srt'; t.textContent = rec.title;
+  const m = document.createElement('span'); m.className = 'srm'; m.textContent = [rec.time, rec.servings ? 'Serves ' + String(rec.servings).replace(/^serves\s*/i, '') : ''].filter(Boolean).join(' · ');
+  sum.append(t, m); d.append(sum);
+  const h1 = document.createElement('h4'); h1.textContent = 'You need'; const ul = document.createElement('ul');
+  (rec.ingredients || []).forEach(x => { const li = document.createElement('li'); li.textContent = String(x); ul.append(li); });
+  const h2 = document.createElement('h4'); h2.textContent = 'Steps'; const ol = document.createElement('ol');
+  (rec.steps || []).forEach(x => { const li = document.createElement('li'); li.textContent = String(x); ol.append(li); });
+  d.append(h1, ul, h2, ol);
+  return d;
+}
+const plainRec = r => ({ title: String(r.title || 'Recipe'), time: r.time ? String(r.time) : '', servings: r.servings ? String(r.servings) : '', difficulty: r.difficulty || '', ingredients: (r.ingredients || r.uses || []).map(String), steps: (r.steps || []).map(String) });
+
+/* ===== one click handler for every card action ===== */
+document.addEventListener('click', async e => {
+  const b = e.target.closest('[data-act]'); if (!b || b.tagName === 'SELECT') return;
+  const card = b.closest('.sr, .card'); const rec = card && cardRecipe(card); if (!rec) return;
+  if (b.dataset.act === 'fav'){
+    const i = saved.favs.findIndex(f => f.title === rec.title);
+    if (i >= 0){ saved.favs.splice(i, 1); toast('Removed from favourites'); }
+    else { saved.favs.push(plainRec(rec)); toast('Saved to favourites ♥'); }
+    persist(); refreshFavButtons(); renderFavs(); filterRecipes();
+  }
+  if (b.dataset.act === 'share'){
+    const text = shareText(plainRec(rec));
+    try {
+      if (ONLINE && navigator.share){ await navigator.share({ title: rec.title, text }); }
+      else { await navigator.clipboard.writeText(text); toast('Recipe copied! Paste it in a message to share it.'); }
+    } catch(_){ toast("Couldn't share or copy here. Try again."); }
+  }
+  if (b.dataset.act === 'made') madeIt(rec, false);
+  if (b.dataset.act === 'unplan'){
+    const day = b.dataset.day; saved.plan[day] = (saved.plan[day] || []).filter((_, k) => k !== +b.dataset.k);
+    persist(); renderPlan(); toast(`Removed from ${day}`);
+  }
+});
+document.addEventListener('change', e => {
+  const s = e.target.closest('select[data-act=plan]'); if (!s || !s.value) return;
+  const card = s.closest('.sr, .card'); const rec = card && cardRecipe(card); if (!rec) return;
+  (saved.plan[s.value] = saved.plan[s.value] || []).push(plainRec(rec));
+  persist(); renderPlan(); toast(`Added to ${s.value}`); s.value = '';
+});
+function refreshFavButtons(){
+  document.querySelectorAll('[data-act=fav]').forEach(b => {
+    const rec = cardRecipe(b.closest('.sr, .card')); const on = !!rec && saved.favs.some(f => f.title === rec.title);
+    b.setAttribute('aria-pressed', on); b.textContent = on ? '♥ Saved' : '♡ Favourite';
+  });
+}
+
+/* ===== favourites tab ===== */
+function renderFavs(){
+  const box = $('favs'); box.innerHTML = '';
+  if (!saved.favs.length){ box.innerHTML = '<p class="empty">No favourites yet. Tap ♡ Favourite on any recipe to save it here.</p>'; return; }
+  saved.favs.forEach(r => { const c = genericCard(r); box.append(c); enhanceCard(c, r); });
+}
+
+/* ===== weekly planner ===== */
+function renderPlan(){
+  $('week').innerHTML = DAYS.map(d => `<div class="day"><h3>${d}</h3><div class="dayl" data-day="${d}"></div></div>`).join('');
+  DAYS.forEach(d => {
+    const list = $('week').querySelector(`[data-day="${d}"]`);
+    const items = saved.plan[d] || [];
+    if (!items.length){ list.innerHTML = '<p class="empty">Nothing planned</p>'; return; }
+    items.forEach((r, k) => {
+      const c = genericCard(r); c.classList.add('mini');
+      list.append(c); enhanceCard(c, r);
+      c.querySelector('.acts select')?.closest('label')?.remove();
+      c.querySelector('.acts').insertAdjacentHTML('beforeend', `<button type="button" data-act="unplan" data-day="${d}" data-k="${k}">Remove</button>`);
+    });
+  });
+}
+
+/* ===== food saved counter, stars and celebration ===== */
+function renderStats(){
+  const s = saved.stats;
+  $('stats').textContent = s.meals
+    ? `You've cooked ${s.meals} meal${s.meals === 1 ? '' : 's'} with Fridge Chef, used ${s.used} food${s.used === 1 ? '' : 's'} from your fridge and saved ${s.saved} from the trash.`
+    : 'Cook a fridge recipe and tap "Done" to start counting the food you save.';
+  $('stars').textContent = `★ ${s.stars} star${s.stars === 1 ? '' : 's'}`;
+}
+function madeIt(rec, fridge){
+  saved.stats.meals++; saved.stats.stars++;
+  if (fridge){ saved.stats.used += (rec.uses || []).length; saved.stats.saved += (rec.usesUp || []).length; }
+  persist(); renderStats();
+  const extra = fridge && (rec.usesUp || []).length ? ` You saved ${rec.usesUp.length} food${rec.usesUp.length > 1 ? 's' : ''} from the trash!` : '';
+  $('celebrateText').textContent = (saved.kids ? `Amazing cooking! You earned a star. You have ${saved.stats.stars} now!` : `Nice cooking! Enjoy your ${rec.title}.`) + extra;
+  $('celebrate').hidden = false; $('celebrateOk').focus();
+}
+$('celebrateOk').addEventListener('click', () => $('celebrate').hidden = true);
+
+/* ===== cooking timers ===== */
+let audioCtx = null; const timers = [];
+function beep(){
+  if (!audioCtx) return;
+  [0, 0.35, 0.7].forEach(t => {
+    const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+    o.frequency.value = 880; o.connect(g); g.connect(audioCtx.destination);
+    g.gain.setValueAtTime(0.25, audioCtx.currentTime + t); g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + t + 0.3);
+    o.start(audioCtx.currentTime + t); o.stop(audioCtx.currentTime + t + 0.3);
+  });
+  try { navigator.vibrate?.([300, 150, 300]); } catch(_){}
+}
+function startTimer(min, label){
+  try { audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)(); audioCtx.resume?.(); } catch(_){}
+  timers.push({ id: Date.now() + Math.random(), label, end: Date.now() + min * 60000, min, done: false, rings: 0 });
+  drawTimers(); toast(`${min} minute timer started`);
+}
+function stopAlarms(){ timers.forEach(t => { if (t.done) t.rings = 99; }); for (let i = timers.length - 1; i >= 0; i--) if (timers[i].done) timers.splice(i, 1); drawTimers(); }
+function drawTimers(){
+  const box = $('timers'); box.hidden = !timers.length;
+  box.innerHTML = timers.map(t => {
+    const left = Math.max(0, Math.round((t.end - Date.now()) / 1000));
+    const mm = String(Math.floor(left / 60)).padStart(2, '0'), ss = String(left % 60).padStart(2, '0');
+    return `<div class="timer${t.done ? ' ring' : ''}"><div><b>${t.done ? "Time's up!" : mm + ':' + ss}</b><small>${esc(t.label)} · ${t.min} min</small></div><button type="button" data-tid="${t.id}">${t.done ? 'Stop' : 'Cancel'}</button></div>`;
+  }).join('');
+}
+$('timers').addEventListener('click', e => {
+  const b = e.target.closest('[data-tid]'); if (!b) return;
+  const i = timers.findIndex(t => String(t.id) === b.dataset.tid); if (i >= 0) timers.splice(i, 1); drawTimers();
+});
+setInterval(() => {
+  if (!timers.length) return;
+  timers.forEach(t => {
+    if (!t.done && Date.now() >= t.end){ t.done = true; toast(`Time's up: ${t.label}`); }
+    if (t.done && t.rings < 15){ t.rings++; beep(); }
+  });
+  drawTimers();
+}, 1000);
+document.addEventListener('click', e => {
+  const b = e.target.closest('.tmr'); if (!b) return;
+  e.preventDefault(); startTimer(+b.dataset.min, b.dataset.label || 'Timer');
+});
+
+/* ===== diet filters ===== */
+document.querySelectorAll('.diet [data-diet]').forEach(b => b.addEventListener('click', () => {
+  b.setAttribute('aria-pressed', b.getAttribute('aria-pressed') !== 'true'); showLimit = 6; filterRecipes();
+}));
+function dietOk(c){
+  return [...document.querySelectorAll('.diet [aria-pressed=true]')].every(b => c.dataset[b.dataset.diet] === 'true');
+}
+
+/* ===== kids mode ===== */
+function applyKids(){
+  document.body.classList.toggle('kids', !!saved.kids);
+  $('kidsBtn').setAttribute('aria-pressed', !!saved.kids);
+  $('stars').hidden = !saved.kids;
+}
+$('kidsBtn').addEventListener('click', () => { saved.kids = !saved.kids; persist(); applyKids(); toast(saved.kids ? 'Kids mode on: bigger text, adult-help tips and stars' : 'Kids mode off'); });
+
+/* ===== voice control: claude.ai dictation, or the browser's speech recognition on Vercel ===== */
+let mic = null, listening = false, activeCard = 0;
+$('cards').addEventListener('click', e => { const c = e.target.closest('.card'); if (c) activeCard = +c.dataset.n; });
+function browserMic(){
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition; if (!SR) return null;
+  const rec = new SR(); rec.continuous = true; rec.interimResults = true; rec.lang = 'en-US';
+  const cb = { partial: [], final: [], state: [] };
+  rec.onresult = ev => { for (let i = ev.resultIndex; i < ev.results.length; i++){ const r = ev.results[i]; (r.isFinal ? cb.final : cb.partial).forEach(f => f({ text: r[0].transcript })); } };
+  rec.onstart = () => cb.state.forEach(f => f({ state: 'listening' }));
+  rec.onend = () => cb.state.forEach(f => f({ state: 'idle' }));
+  rec.onerror = () => cb.state.forEach(f => f({ state: 'idle' }));
+  return { start: async () => rec.start(), stop: async () => rec.stop(), onPartial: f => cb.partial.push(f), onFinal: f => cb.final.push(f), onState: f => cb.state.push(f) };
+}
+function setupMic(m){
+  if (!m) return; mic = m; $('micBtn').hidden = false;
+  m.onPartial(({ text }) => { $('heard').hidden = false; $('heard').textContent = '“' + text + '”'; });
+  m.onFinal(({ text }) => { $('heard').textContent = '“' + text + '”'; handleVoice(text); setTimeout(() => { if (!listening) $('heard').hidden = true; }, 2500); });
+  m.onState(({ state: st }) => {
+    listening = st === 'listening';
+    $('micBtn').setAttribute('aria-pressed', listening); $('micBtn').textContent = listening ? 'Listening… tap to stop' : 'Voice';
+    if (!listening) setTimeout(() => $('heard').hidden = true, 2500);
+  });
+}
+if (window.claude?.use) Promise.resolve(window.claude.use('dictation')).then(setupMic).catch(() => {});
+else setupMic(browserMic());
+$('micBtn').addEventListener('click', () => {
+  if (!mic) return;
+  if (listening){ mic.stop().catch(() => {}); return; }
+  mic.start().catch(() => toast("Voice isn't available. You can still type."));
+  $('heard').hidden = false; $('heard').textContent = 'Say "next step", "read it", "start timer", "add eggs" or "search pancakes"';
+});
+function handleVoice(raw){
+  const t = raw.toLowerCase().trim().replace(/[.!?]$/, '');
+  const card = $('cards').querySelector(`[data-n="${activeCard}"]`) || $('cards').querySelector('.card');
+  const press = sel => { const b = card?.querySelector(sel); if (b && !b.disabled) b.click(); return !!b; };
+  if (/\b(next|forward)\b/.test(t) && press('[data-a=next]')) return;
+  if (/\b(back|previous|go back)\b/.test(t) && press('[data-a=prev]')) return;
+  if (/\b(read|repeat|say it)\b/.test(t) && press('[data-a=say]')) return;
+  if (/\bstop\b/.test(t)){ if (tts) tts.stop(); stopAlarms(); return; }
+  if (/\btimer\b/.test(t)){
+    const n = t.match(/(\d+)\s*(minute|min)/); const b = card?.querySelector('.stepbox .tmr');
+    if (n) startTimer(+n[1], 'Voice timer'); else if (b) b.click(); else toast('Say how long, like "timer 10 minutes"');
+    return;
+  }
+  const add = t.match(/^(?:add|i have|i've got|we have)\s+(.+)/);
+  const find = t.match(/^(?:search(?: for)?|find|show me|recipe for|recipes for)\s+(.+)/);
+  if (find || ($('ingSec').hidden || !$('recSec').hidden) && !add){
+    $('srchIn').value = (find ? find[1] : t); filterRecipes(); $('simple').scrollIntoView({ behavior: 'smooth' }); return;
+  }
+  const items = (add ? add[1] : t).split(/,|\band\b/).map(x => x.trim()).filter(Boolean);
+  items.forEach(name => { if (!state.ingredients.some(i => i.name === name)) state.ingredients.push({ name, amount: '' }); });
+  $('ingSec').hidden = false; renderTags(); setStep(2); toast(`Added ${items.join(', ')}`);
+}
+
+renderFavs(); renderPlan(); renderStats(); applyKids();
 
 renderSimple();
 
@@ -1018,7 +1378,7 @@ async function fetchOnline(url, msg, btn, label){
     if (!r.ok) throw { code: r.status === 404 ? 'no_server' : (data.code || 'upstream_error') };
     const list = data.recipes || [];
     if (!list.length){ msg.textContent = 'No online recipes found for that. Try another word, or ask the AI.'; return; }
-    list.slice().reverse().forEach(x => $('aiSrs').prepend(onlineCard(x)));
+    list.slice().reverse().forEach(x => { const c = onlineCard(x); $('aiSrs').prepend(c); enhanceCard(c, x); });
     msg.textContent = `Found ${list.length} online recipe${list.length > 1 ? 's' : ''}. They're at the top of the list.`;
     $('aiSrs').firstElementChild?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
   } catch(e){ aiError(e, msg); }
