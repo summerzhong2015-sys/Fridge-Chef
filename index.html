@@ -66,7 +66,7 @@ header{background:var(--hd);color:var(--hdink)}
   <div class="wrap top">
     <div class="logo"><svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><rect x="7" y="2" width="20" height="30" rx="4" fill="#fff"/><line x1="7" y1="13" x2="27" y2="13" style="stroke:var(--deep)" stroke-width="2"/><rect x="10" y="6" width="2.5" height="4" rx="1" style="fill:var(--deep)"/><rect x="10" y="17" width="2.5" height="6" rx="1" style="fill:var(--deep)"/></svg>Fridge Chef</div>
     <div class="topr"><button type="button" id="factsBtn" class="factsb">💡 Fun facts</button><button type="button" id="kidsBtn" class="kidsb" aria-pressed="false">Kids mode</button>
-    <nav class="steps" aria-label="Sections"><a href="#scan" id="s1" class="on">1 Scan</a><a href="#ingSec" id="s2">2 Ingredients</a><a href="#recSec" id="s3">3 Recipes</a><a href="#simple" id="s4">4 Recipe book</a></nav></div>
+    <nav class="steps" aria-label="Sections"><a href="#simple" id="s4">4 Recipe book</a></nav></div>
   </div>
   <div class="wrap hero">
     <div>
@@ -510,7 +510,7 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt
 let state = { ingredients: [], time: 30, avoid: '', recipes: [], steps: {}, servings: 2 };
 let photoScanned = false, photo = null, sample = null, sampleTried = false, tts = null, speakingCard = -1;
 
-function setStep(n){ ['s1','s2','s3'].forEach((s,i)=>$(s).classList.toggle('on', i===n-1)); }
+function setStep(n){ ['s1','s2','s3'].forEach((s,i)=>$(s)?.classList.toggle('on', i===n-1)); }
 
 /* On claude.ai the page uses Claude built in. Anywhere else (like Vercel) it calls
    our own /api/claude server function, which keeps the API key secret. */
