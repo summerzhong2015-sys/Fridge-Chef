@@ -75,6 +75,7 @@ header{background:var(--hd);color:var(--hdink)}
       <p>Take one photo of what's inside. Fridge Chef spots your ingredients and suggests three recipes you can make right now, with no typing and no extra shopping trip.</p>
       <div class="row">
         <button class="go big2" id="analyzeBtn" disabled>✨ What can I make?</button>
+        <button type="button" class="clearbtn" hidden>✕ Clear &amp; start over</button>
         <button class="go" id="scanBtn" disabled>🔍 Find my ingredients</button>
         <label class="cam" for="cam" tabindex="0" role="button" id="camBtn"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h3l2-2.5h6L17 7h3a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1z" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="13" r="3.6" fill="none" stroke="currentColor" stroke-width="2"/></svg>Take a picture of my fridge</label>
         <input type="file" id="cam" accept="image/*" capture="environment" hidden>
@@ -140,7 +141,7 @@ section.band{border-radius:36px 36px 0 0;margin-top:-30px;position:relative;padd
 <section class="band" id="ingSec" hidden>
   <div class="wrap grid2">
     <div>
-      <div class="sechead s2"><span class="num">2</span><div><p class="tagline">here's what I found</p><h2>Your ingredients</h2></div></div>
+      <div class="sechead s2"><span class="num">2</span><div><p class="tagline">here's what I found</p><h2>Your ingredients</h2></div><button type="button" class="clearbtn sm" hidden>✕ Clear</button></div>
       <p class="lead">Tap an item that's about to go bad to mark it <b>use soon</b>, and recipes will use it first. Tap × to remove anything wrong, and add what the photo missed.</p>
       <div class="tags" id="tags"></div>
       <p id="maybeNote" aria-live="polite"></p>
@@ -194,7 +195,7 @@ section.band{border-radius:36px 36px 0 0;margin-top:-30px;position:relative;padd
 </style>
 <section class="band" id="recSec" hidden>
   <div class="wrap">
-    <div class="sechead s3"><span class="num">3</span><div><p class="tagline">made from what you have</p><h2>Your recipes</h2></div></div>
+    <div class="sechead s3"><span class="num">3</span><div><p class="tagline">made from what you have</p><h2>Your recipes</h2></div><button type="button" class="clearbtn sm" hidden>✕ Clear</button></div>
     <p class="lead" id="recLead">Each one uses mostly what you already have.</p>
     <div class="toppick" id="topPick" hidden><span class="tpbadge">Our pick for you</span><div><p class="tptitle" id="topTitle"></p><p class="tpwhy" id="topWhy"></p></div></div>
     <div class="cards" id="cards"></div>
@@ -486,12 +487,24 @@ button:not(:disabled):active{transform:translateY(0)}
 footer{padding-top:8px}
 @media (prefers-reduced-motion:reduce){.dd,.fwave span{animation:none!important}}
 </style>
+<style>
+.clearbtn{background:#FFFFFF;color:#C2456A;border:2px solid #F3B9CB;font-size:15px!important;min-height:44px}
+.hero .row .clearbtn{grid-column:1/-1}
+.clearbtn.sm{margin-left:auto;align-self:center;min-height:40px;padding:6px 16px}
+.sechead{align-items:center}
+.cards{align-items:start!important}
+.card.compact > h4,.card.compact > ul,.card.compact > .morebtn,.card.compact > .stepbox,.card.compact > .ctl,.card.compact > .acts,.card.compact > figure,.card.compact > .check,.card.compact > p{display:none!important}
+.card.compact .saves:empty{display:none!important}
+.card.compact h3{height:auto;min-height:0}
+.cardmore{background:#FFF3C4;color:#2D2340;font-size:15px!important;min-height:40px;padding:6px 14px;border:2px solid #F5DC85}
+.card.compact .cardmore{background:#C2456A;color:#fff;border-color:#C2456A}
+</style>
 <script>
 {
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let state = { ingredients: [], time: 30, avoid: '', recipes: [], steps: {}, servings: 2 };
-let photo = null, sample = null, sampleTried = false, tts = null, speakingCard = -1;
+let photoScanned = false, photo = null, sample = null, sampleTried = false, tts = null, speakingCard = -1;
 
 function setStep(n){ ['s1','s2','s3'].forEach((s,i)=>$(s).classList.toggle('on', i===n-1)); }
 
@@ -630,11 +643,15 @@ function shrink(src){
   });
 }
 function showPhoto(blob){
-  photo = blob;
+  if (state.ingredients.length || state.recipes.length){
+    state.ingredients = []; state.recipes = []; state.steps = {}; showAllTags = false;
+    renderTags(); $('ingSec').hidden = true; $('recSec').hidden = true; setStep(1);
+  }
+  photo = blob; photoScanned = false;
   const d = $('drop'); d.classList.add('has');
   $('dropInner').innerHTML = '';
   const img = document.createElement('img'); img.alt = 'Your fridge photo'; img.src = URL.createObjectURL(blob);
-  $('dropInner').appendChild(img);
+  $('dropInner').appendChild(img); setTimeout(updateButtons);
   $('dropInner').insertAdjacentHTML('beforeend', '<button type="button" class="unphoto" id="unphoto" aria-label="Remove this photo">✕ Remove photo</button>');
   $('scanBtn').disabled = false; $('analyzeBtn').disabled = false;
   $('heroMsg').textContent = 'Nice photo! Tap "What can I make?" for recipes right away, or "Find my ingredients" to check the list first.';
@@ -714,19 +731,26 @@ async function scanPhoto(scroll = true){
   } catch(e){ aiError(e, msg); return false; }
   finally { drop.classList.remove('busy'); $('scanBtn').disabled = false; $('analyzeBtn').disabled = false; }
 }
-$('scanBtn').addEventListener('click', () => scanPhoto(true));
+$('scanBtn').addEventListener('click', async () => { if (await scanPhoto(true)) photoScanned = true; updateButtons(); });
 /* one tap: read the photo, then go straight to recipes and a top pick */
 $('analyzeBtn').addEventListener('click', async () => {
-  const ok = await scanPhoto(false);
-  if (!ok) return;
-  $('heroMsg').textContent += ' Now finding what you can make...';
+  if (photo && !photoScanned){
+    const ok = await scanPhoto(false);
+    if (!ok) return;
+    photoScanned = true;
+    $('heroMsg').textContent += ' Now finding what you can make...';
+  } else if (!state.ingredients.length){ $('heroMsg').textContent = 'Add a photo or type some ingredients first.'; return; }
+  else { $('heroMsg').textContent = 'Finding what you can make with your ingredients...'; $('ingSec').hidden = false; }
   await makeRecipes(false);
+  updateButtons();
+  if (state.recipes.length) $('recSec').scrollIntoView({ behavior: 'smooth' });
   if (state.recipes.length) $('heroMsg').textContent = `Found ${state.ingredients.length} ingredients and ${state.recipes.length} recipes. Scroll down to see our pick!`;
 });
 
 /* step 2: edit list */
 const TAG_LIMIT = 10; let showAllTags = false;
 function renderTags(){
+  setTimeout(() => typeof updateButtons === 'function' && updateButtons());
   const t = $('tags');
   t.innerHTML = state.ingredients.length
     ? state.ingredients.map((i,n) => (!showAllTags && n >= TAG_LIMIT) ? '' : `<span class="tagw f-${foodType(i.name).type}${i.soon ? ' soon' : ''}${i.maybe ? ' guess' : ''}"><button class="tag" data-n="${n}" data-a="soon" aria-pressed="${!!i.soon}" aria-label="${esc(i.name)}: mark as use soon">${i.maybe ? '<span class="maybe">maybe</span>' : ''}${i.soon ? '<span class="clock">Use soon</span>' : ''}<span class="fe" aria-hidden="true">${foodType(i.name).e}</span>${esc(i.name)}${i.amount ? ` <i>${esc(i.amount)}</i>` : ''}</button>${i.maybe ? `<button class="ok" data-n="${n}" data-a="ok" aria-label="Yes, I have ${esc(i.name)}">✓</button>` : ''}<button class="x" data-n="${n}" data-a="del" aria-label="Remove ${esc(i.name)}">×</button></span>`).join('')
@@ -811,14 +835,28 @@ async function makeRecipes(different){
 }
 $('cookBtn').addEventListener('click', () => makeRecipes(false));
 $('moreBtn').addEventListener('click', () => makeRecipes(true));
-$('restartBtn').addEventListener('click', () => {
-  state = { ingredients: [], time: 30, avoid: '', recipes: [], steps: {}, servings: state.servings }; photo = null;
+function clearAll(){
+  state = { ingredients: [], time: 30, avoid: '', recipes: [], steps: {}, servings: state.servings }; photo = null; showAllTags = false;
+  if (tts){ tts.stop(); }
+  renderTags();
   $('ingSec').hidden = true; $('recSec').hidden = true; $('avoid').value = '';
   $('drop').classList.remove('has');
   $('dropInner').innerHTML = '<span class="big" style="display:inline-block;border-radius:999px;font-weight:700">Upload a fridge photo</span><small>Tap to choose a saved photo or drag one here. On a phone you can also take one with the camera.</small>';
-  $('file').value = ''; $('cam').value = ''; $('scanBtn').disabled = true; $('analyzeBtn').disabled = true; $('heroMsg').textContent = ''; setStep(1);
+  $('file').value = ''; $('cam').value = ''; $('scanBtn').disabled = true; $('heroMsg').textContent = ''; setStep(1);
+  updateButtons();
+}
+$('restartBtn').addEventListener('click', () => { clearAll(); window.scrollTo({ top: 0, behavior: 'smooth' }); });
+document.addEventListener('click', e => {
+  if (!e.target.closest('.clearbtn')) return;
+  clearAll(); $('heroMsg').textContent = 'All cleared! Take a new photo, try the sample fridge or type your ingredients.';
   window.scrollTo({ top: 0, behavior: 'smooth' });
 });
+/* What can I make? works with a photo OR typed ingredients */
+function updateButtons(){
+  const has = !!photo || state.ingredients.length > 0;
+  $('analyzeBtn').disabled = !has;
+  document.querySelectorAll('.clearbtn').forEach(b => b.hidden = !(photo || state.ingredients.length || state.recipes.length));
+}
 
 function renderRecipes(){
   $('recLead').textContent = `Each one uses mostly what you already have and fits in about ${state.time} minutes.`;
@@ -827,7 +865,7 @@ function renderRecipes(){
   if (top){ $('topTitle').textContent = top.title; $('topWhy').textContent = top._reason || ''; }
   $('cards').innerHTML = state.recipes.map((r,n) => {
     const miss = (r.missing || []);
-    return `<article class="card c${n % 3}${r._top ? ' toprec' : ''}" data-n="${n}">${r._top ? '<span class="topb">★ Top pick</span>' : ''}
+    return `<article class="card c${n % 3}${r._top || n === 0 ? ' toprec-open' : ' compact'}${r._top ? ' toprec' : ''}" data-n="${n}">${r._top ? '<span class="topb">★ Top pick</span>' : ''}
       <h3>${esc(r.title)}</h3>
       <div class="meta"><span>⏱ ${esc(r.time || state.time + ' min')}</span>${r.servings ? `<span>Serves ${esc(r.servings)}</span>` : ''}</div>
       <p>${esc(r.why || '')}</p>
@@ -835,6 +873,7 @@ function renderRecipes(){
       ${(r.usesUp || []).length ? `<div class="saves"><b>Saves from the trash:</b> ${esc(r.usesUp.join(', '))}</div>` : `<div class="saves" style="background:transparent"></div>`}
       ${(r.checkFirst || []).length ? `<div class="check"><b>Check you have:</b> ${esc(r.checkFirst.join(', '))} (blurry in your photo)</div>` : ''}
       <div class="miss ${miss.length ? '' : 'none'}">${miss.length ? `<b>You're missing:</b> ${esc(miss.join(', '))}` : '<b>You have everything!</b>'}</div>
+      <button type="button" class="cardmore" data-a="cardmore">${r._top || n === 0 ? 'Show less ▴' : 'Show more ▾'}</button>
       <div class="stepbox" aria-live="polite"></div>
       <div class="ctl"><button class="alt" data-a="prev">Back</button><button data-a="next">Next step</button><button class="alt" data-a="copy">Copy</button><button class="alt say" data-a="say" ${tts ? '' : 'hidden'} aria-label="Read this step out loud">Read aloud</button></div>
     </article>`;
@@ -866,6 +905,7 @@ $('cards').addEventListener('click', async e => {
     setTimeout(() => b.textContent = 'Copy', 1500);
     return;
   }
+  if (b.dataset.a === 'cardmore'){ const c = b.closest('.card'); const closed = c.classList.toggle('compact'); b.textContent = closed ? 'Show more ▾' : 'Show less ▴'; return; }
   if (b.dataset.a === 'say'){
     if (!tts) return;
     if (speakingCard === n || pendingCard === n) tts.stop(); else speakStep(n);
@@ -912,6 +952,7 @@ $('drop').addEventListener('click', e => {
   e.preventDefault(); e.stopPropagation();
   photo = null; $('drop').classList.remove('has'); $('dropInner').innerHTML = EMPTY_DROP;
   $('file').value = ''; $('cam').value = ''; $('scanBtn').disabled = true; $('analyzeBtn').disabled = true;
+  photoScanned = false; updateButtons();
   $('heroMsg').textContent = 'Photo removed. Take a new picture or choose another one.';
 }, true);
 
