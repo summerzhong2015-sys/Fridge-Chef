@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Fridge Chef</title>
-<meta name="claude:search" content="Fridge Chef turns a photo of your fridge into three recipes you can cook right now. Upload a photo or use the sample fridge, fix the ingredient list the AI finds, pick your time and foods to avoid, mark food that is about to go bad so recipes use it first, then cook step by step with each step read out loud. Also has a simple recipes split into Breakfast, Lunch and dinner, and Desserts sections, all under an hour, that scale to how many people are eating, and can ask the AI for any recipe or search a free online recipe database. Includes cooking timers, favourites, diet filters, difficulty labels, a weekly meal planner, voice control, kids mode, sharing and a food-saved counter. Bright cooking app in light peach, pink, mint, lemon, lavender and sky colours with flowing cursive text, phone-first, like a recipe finder or what-can-I-cook tool.">
+<meta name="claude:search" content="Fridge Chef turns a photo of your fridge into three recipes you can cook right now. Upload a photo or use the sample fridge, fix the ingredient list the AI finds, pick your time and foods to avoid, mark food that is about to go bad so recipes use it first, then cook step by step with each step read out loud. Also has a simple recipes split into Breakfast, Lunch and dinner, and Desserts sections, all under an hour, that scale to how many people are eating, and can ask the AI for any recipe or search a free online recipe database. Includes cooking timers, favourites, diet filters, difficulty labels, voice control, kids mode, sharing and a food-saved counter. Bright cooking app in light peach, pink, mint, lemon, lavender and sky colours with flowing cursive text, phone-first, like a recipe finder or what-can-I-cook tool.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -88,7 +88,6 @@ header{background:var(--hd);color:var(--hdink)}
 section.band{padding-block:40px}
 #ingSec{background:var(--minty)}
 #simple{background:var(--card)}
-#planner{background:var(--sky)}
 .band h2{font-size:clamp(34px,5vw,48px);font-weight:700;margin-bottom:8px}
 .lead{color:var(--soft);margin:0 0 20px}
 .grid2{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:28px}
@@ -276,19 +275,7 @@ figure.food .ph{height:160px;border-radius:16px;background:var(--rec);display:gr
   </div>
 </section>
 
-<section class="band" id="planner">
-  <div class="wrap">
-    <h2>My week</h2>
-    <p class="lead">Use "Add to my week…" on any recipe to plan your meals with what you have. Your plan, favourites and food-saved counter are kept on this device.</p>
-    <div id="week" class="week"></div>
-  </div>
-</section>
-
 <style>
-.week{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:14px}
-.day{background:var(--bg);border:2px solid var(--line);border-radius:18px;padding:12px}
-.day h3{font-size:24px;margin-bottom:8px}
-.sr.mini .srt{font-size:21px}.sr.mini{padding:2px 12px;margin-bottom:8px}
 .stats{font-size:19px;margin:6px 0 0;max-width:34em}
 .starsline{font-size:26px;font-weight:700;margin:4px 0 0}
 .kidsb{background:rgba(255,255,255,.6);color:var(--hdink);border:2px solid var(--hdink);font-size:17px;min-height:40px;padding:6px 14px}
@@ -1071,7 +1058,6 @@ function toast(text){
 }
 
 /* ===== recipe helpers: difficulty, diet tags, sharing text ===== */
-const DAYS = ['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];
 const minutesOf = t => { const m = String(t || '').match(/\d+/); return m ? +m[0] : 30; };
 function difficultyOf(rec){
   const d = String(rec.difficulty || '').toLowerCase();
@@ -1109,7 +1095,6 @@ function actionsHTML(rec, opts = {}){
   const isFav = saved.favs.some(f => f.title === rec.title);
   return `<div class="acts">
     <button type="button" data-act="fav" aria-pressed="${isFav}">${isFav ? '♥ Saved' : '♡ Favourite'}</button>
-    <label class="plan"><span class="vh">Add to my week</span><select data-act="plan"><option value="">Add to my week…</option>${DAYS.map(d => `<option>${d}</option>`).join('')}</select></label>
     <button type="button" data-act="share">Share</button>
     ${opts.fridge ? '' : '<button type="button" data-act="made">I made this!</button>'}
   </div>`;
@@ -1169,16 +1154,6 @@ document.addEventListener('click', async e => {
     } catch(_){ toast("Couldn't share or copy here. Try again."); }
   }
   if (b.dataset.act === 'made') madeIt(rec, false);
-  if (b.dataset.act === 'unplan'){
-    const day = b.dataset.day; saved.plan[day] = (saved.plan[day] || []).filter((_, k) => k !== +b.dataset.k);
-    persist(); renderPlan(); toast(`Removed from ${day}`);
-  }
-});
-document.addEventListener('change', e => {
-  const s = e.target.closest('select[data-act=plan]'); if (!s || !s.value) return;
-  const card = s.closest('.sr, .card'); const rec = card && cardRecipe(card); if (!rec) return;
-  (saved.plan[s.value] = saved.plan[s.value] || []).push(plainRec(rec));
-  persist(); renderPlan(); toast(`Added to ${s.value}`); s.value = '';
 });
 function refreshFavButtons(){
   document.querySelectorAll('[data-act=fav]').forEach(b => {
@@ -1194,21 +1169,6 @@ function renderFavs(){
   saved.favs.forEach(r => { const c = genericCard(r); box.append(c); enhanceCard(c, r); });
 }
 
-/* ===== weekly planner ===== */
-function renderPlan(){
-  $('week').innerHTML = DAYS.map(d => `<div class="day"><h3>${d}</h3><div class="dayl" data-day="${d}"></div></div>`).join('');
-  DAYS.forEach(d => {
-    const list = $('week').querySelector(`[data-day="${d}"]`);
-    const items = saved.plan[d] || [];
-    if (!items.length){ list.innerHTML = '<p class="empty">Nothing planned</p>'; return; }
-    items.forEach((r, k) => {
-      const c = genericCard(r); c.classList.add('mini');
-      list.append(c); enhanceCard(c, r);
-      c.querySelector('.acts select')?.closest('label')?.remove();
-      c.querySelector('.acts').insertAdjacentHTML('beforeend', `<button type="button" data-act="unplan" data-day="${d}" data-k="${k}">Remove</button>`);
-    });
-  });
-}
 
 /* ===== food saved counter, stars and celebration ===== */
 function renderStats(){
@@ -1341,7 +1301,7 @@ function handleVoice(raw){
   $('ingSec').hidden = false; renderTags(); setStep(2); toast(`Added ${items.join(', ')}`);
 }
 
-renderFavs(); renderPlan(); renderStats(); applyKids();
+renderFavs(); renderStats(); applyKids();
 
 renderSimple();
 

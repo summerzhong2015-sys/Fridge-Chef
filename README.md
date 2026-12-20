@@ -22,7 +22,6 @@ Made for AI hack day.
 - **Favourites:** save any recipe and find it in the Favourites tab.
 - **Diet filters:** show only vegetarian, nut-free or dairy-free recipes. The AI follows these too.
 - **Difficulty labels:** Easy, Medium or Hard on every recipe.
-- **My week:** add recipes to any day of the week.
 - **Voice:** tap Voice and say "next step", "read it", "start timer", "add eggs" or "search pancakes".
 - **Kids mode:** bigger text, "Ask an adult" tips on hot or sharp steps, and stars for every recipe cooked.
 - **Share:** copy a recipe to send to a friend.
