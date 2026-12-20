@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Fridge Chef</title>
-<meta name="claude:search" content="Fridge Chef turns a photo of your fridge into three recipes you can cook right now. Upload a photo or use the sample fridge, fix the ingredient list the AI finds, pick your time and foods to avoid, then cook step by step. Bright tomato-red cooking app look, phone-first, like a recipe finder or what-can-I-cook tool.">
+<meta name="claude:search" content="Fridge Chef turns a photo of your fridge into three recipes you can cook right now. Upload a photo or use the sample fridge, fix the ingredient list the AI finds, pick your time and foods to avoid, mark food that is about to go bad so recipes use it first, then cook step by step with each step read out loud. Bright tomato-red cooking app look, phone-first, like a recipe finder or what-can-I-cook tool.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800&display=swap" rel="stylesheet">
 <style>
@@ -80,9 +80,13 @@ section.band{padding-block:40px}
 .lead{color:var(--soft);margin:0 0 20px}
 .grid2{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:28px}
 .tags{display:flex;flex-wrap:wrap;gap:10px}
-.tag{background:var(--card);color:var(--ink);border:2px solid var(--line);font-weight:500;display:inline-flex;align-items:center;gap:8px;padding:8px 14px}
-.tag:hover{border-color:var(--red)}
-.tag b{color:var(--redd);font-size:18px;line-height:1}
+.tagw{display:inline-flex;align-items:stretch;border:2px solid var(--line);border-radius:999px;background:var(--card);overflow:hidden}
+.tagw:hover{border-color:var(--red)}
+.tagw.soon{border-color:#e0a800;background:light-dark(#fff1c4,#3a2c0a)}
+.tag{background:transparent;color:var(--ink);font-weight:500;display:inline-flex;align-items:center;gap:8px;padding:8px 6px 8px 14px;border-radius:0}
+.x{background:transparent;color:var(--redd);font-size:20px;line-height:1;padding:0 14px 0 8px;border-radius:0;min-width:40px}
+.clock{background:#e0a800;color:#22140f;font-size:12px;font-weight:700;padding:2px 8px;border-radius:999px}
+#soonNote{color:var(--leaf);font-weight:500;margin:12px 0 0;min-height:1.5em}
 .tag i{font-style:normal;color:var(--soft);font-size:14px}
 .add{display:flex;gap:8px;margin-top:16px}
 .add input,.field input{flex:1;font-size:16px;padding:12px 16px;border-radius:14px;border:2px solid var(--line);background:var(--bg);color:var(--ink);min-height:48px}
@@ -103,8 +107,9 @@ section.band{padding-block:40px}
   <div class="wrap grid2">
     <div>
       <h2>Here's what I found</h2>
-      <p class="lead">Tap an item to remove it if it's wrong. Add anything the photo missed.</p>
+      <p class="lead">Tap an item that's about to go bad to mark it <b>use soon</b>, and recipes will use it first. Tap × to remove anything wrong, and add what the photo missed.</p>
       <div class="tags" id="tags"></div>
+      <p id="soonNote" aria-live="polite"></p>
       <form class="add" id="addForm">
         <label for="addIn" style="position:absolute;left:-9999px">Add an ingredient</label>
         <input id="addIn" placeholder="Add an ingredient, like rice" autocomplete="off">
@@ -146,6 +151,9 @@ section.band{padding-block:40px}
 .ctl button{background:#22140f;color:#fff;flex:1}
 .ctl .alt{background:transparent;color:#22140f;border:2px solid #22140f}
 .again{background:#22140f;color:#fff;margin-top:24px}
+.saves{background:#e3f4e8;border-radius:14px;padding:10px 14px;font-size:15px;color:#1e6b3a}
+.ctl .say{flex-basis:100%}
+.ctl .say.on{background:#e5432a;border-color:#e5432a;color:#fff}
 </style>
 <section class="band" id="recSec" hidden>
   <div class="wrap">
@@ -166,7 +174,7 @@ footer{padding-block:24px;color:var(--soft);font-size:14px}
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let state = { ingredients: [], time: 30, avoid: '', recipes: [], steps: {} };
-let photo = null, sample = null, sampleTried = false;
+let photo = null, sample = null, sampleTried = false, tts = null, speakingCard = -1;
 
 function setStep(n){ ['s1','s2','s3'].forEach((s,i)=>$(s).classList.toggle('on', i===n-1)); }
 
@@ -175,6 +183,36 @@ async function getSample(){
   return sample;
 }
 getSample();
+
+/* read aloud */
+let pendingCard = -1;
+function markSay(){
+  document.querySelectorAll('.card').forEach(c => {
+    const b = c.querySelector('.say'); if (!b) return;
+    b.hidden = !tts;
+    const on = +c.dataset.n === speakingCard;
+    b.classList.toggle('on', on);
+    b.textContent = on ? 'Stop reading' : 'Read aloud';
+  });
+}
+function speakStep(n){
+  const r = state.recipes[n], i = state.steps[n] || 0;
+  pendingCard = n;
+  const text = `${i === 0 ? r.title + '. ' : ''}Step ${i + 1} of ${r.steps.length}. ${r.steps[i]}`;
+  tts.speak(text).catch(e => {
+    if (e?.code === 'not_granted'){ tts = null; speakingCard = pendingCard = -1; markSay(); }
+  });
+}
+Promise.resolve(window.claude?.use?.('tts')).then(t => {
+  if (!t) return;
+  tts = t;
+  t.onState(({ state: s }) => {
+    if (s === 'speaking') speakingCard = pendingCard;
+    else if (s === 'idle') speakingCard = pendingCard = -1;
+    markSay();
+  });
+  markSay();
+}).catch(() => {});
 
 function aiError(e, el){
   const code = e?.code;
@@ -280,12 +318,17 @@ $('scanBtn').addEventListener('click', async () => {
 function renderTags(){
   const t = $('tags');
   t.innerHTML = state.ingredients.length
-    ? state.ingredients.map((i,n) => `<button class="tag" data-n="${n}" aria-label="Remove ${esc(i.name)}">${esc(i.name)}${i.amount ? ` <i>${esc(i.amount)}</i>` : ''} <b aria-hidden="true">×</b></button>`).join('')
+    ? state.ingredients.map((i,n) => `<span class="tagw${i.soon ? ' soon' : ''}"><button class="tag" data-n="${n}" data-a="soon" aria-pressed="${!!i.soon}" aria-label="${esc(i.name)}: mark as use soon">${i.soon ? '<span class="clock">Use soon</span>' : ''}${esc(i.name)}${i.amount ? ` <i>${esc(i.amount)}</i>` : ''}</button><button class="x" data-n="${n}" data-a="del" aria-label="Remove ${esc(i.name)}">×</button></span>`).join('')
     : '<p class="empty">No ingredients yet. Add some below.</p>';
+  const soon = state.ingredients.filter(i => i.soon).length;
+  $('soonNote').textContent = soon ? `${soon} item${soon > 1 ? 's' : ''} marked "use soon". Recipes will use ${soon > 1 ? 'them' : 'it'} first.` : '';
 }
 $('tags').addEventListener('click', e => {
-  const b = e.target.closest('.tag'); if (!b) return;
-  state.ingredients.splice(+b.dataset.n, 1); renderTags();
+  const b = e.target.closest('button'); if (!b) return;
+  const n = +b.dataset.n;
+  if (b.dataset.a === 'del') state.ingredients.splice(n, 1);
+  else state.ingredients[n].soon = !state.ingredients[n].soon;
+  renderTags();
 });
 $('addForm').addEventListener('submit', e => {
   e.preventDefault();
@@ -310,6 +353,7 @@ async function makeRecipes(different){
   const btns = [$('cookBtn'), $('moreBtn')]; btns.forEach(b => b.disabled = true);
   msg.textContent = 'Cooking up ideas...'; $('recLead').textContent = 'Cooking up ideas...';
   const avoid = state.avoid.trim();
+  const soonList = state.ingredients.filter(i => i.soon).map(i => i.name);
   const prev = different && state.recipes.length ? ` Do NOT repeat these recipes: ${state.recipes.map(r => r.title).join(', ')}.` : '';
   try {
     const out = await s.json(
@@ -318,8 +362,9 @@ async function makeRecipes(different){
       `Assume they also have basic pantry items: salt, pepper, cooking oil, water.\n` +
       `Time available: ${state.time} minutes total.\n` +
       (avoid ? `They must avoid: ${avoid}. Never include these.\n` : '') +
+      (soonList.length ? `IMPORTANT: these are about to go bad, so every recipe should use as many of them as possible: ${soonList.join(', ')}.\n` : '') +
       `Suggest 3 different, realistic recipes that use MOSTLY their ingredients and fit the time. Keep steps short and clear for a beginner (4 to 7 steps).${prev}\n` +
-      `Reply ONLY with JSON: {"recipes":[{"title":"","time":"25 min","servings":2,"why":"one short sentence","uses":["eggs"],"missing":["soy sauce"],"steps":["..."]}]}. "missing" lists only items they do not have; use [] if none.`,
+      `Reply ONLY with JSON: {"recipes":[{"title":"","time":"25 min","servings":2,"why":"one short sentence","uses":["eggs"],"usesUp":["spinach"],"missing":["soy sauce"],"steps":["..."]}]}. "usesUp" lists which of the about-to-go-bad items the recipe uses ([] if none). "missing" lists only items they do not have; use [] if none.`,
       { modelTier: 'default' });
     const recs = (out?.recipes || []).filter(r => r && r.title && Array.isArray(r.steps)).slice(0,3);
     if (!recs.length) throw { code: 'empty' };
@@ -351,12 +396,15 @@ function renderRecipes(){
       ${r.why ? `<p style="margin:0">${esc(r.why)}</p>` : ''}
       <h4>Uses from your fridge</h4>
       <p style="margin:0">${esc((r.uses || []).join(', ') || '—')}</p>
+      ${(r.usesUp || []).length ? `<div class="saves"><b>Saves from the trash:</b> ${esc(r.usesUp.join(', '))}</div>` : ''}
       <div class="miss ${miss.length ? '' : 'none'}">${miss.length ? `<b>You're missing:</b> ${esc(miss.join(', '))}` : '<b>You have everything!</b>'}</div>
       <div class="stepbox" aria-live="polite"></div>
-      <div class="ctl"><button class="alt" data-a="prev">Back</button><button data-a="next">Next step</button><button class="alt" data-a="copy">Copy</button></div>
+      <div class="ctl"><button class="alt" data-a="prev">Back</button><button data-a="next">Next step</button><button class="alt" data-a="copy">Copy</button><button class="alt say" data-a="say" ${tts ? '' : 'hidden'} aria-label="Read this step out loud">Read aloud</button></div>
     </article>`;
   }).join('');
   state.recipes.forEach((_,n) => drawStep(n));
+  if (tts){ tts.stop(); speakingCard = pendingCard = -1; }
+  markSay();
 }
 function drawStep(n){
   const r = state.recipes[n], i = state.steps[n] || 0;
@@ -377,7 +425,14 @@ $('cards').addEventListener('click', async e => {
     setTimeout(() => b.textContent = 'Copy', 1500);
     return;
   }
+  if (b.dataset.a === 'say'){
+    if (!tts) return;
+    if (speakingCard === n || pendingCard === n) tts.stop(); else speakStep(n);
+    return;
+  }
+  const reading = tts && (speakingCard === n || pendingCard === n);
   drawStep(n);
+  if (reading && state.steps[n] !== i) speakStep(n); // keep reading hands-free as you move steps
 });
 
 /* keep progress across page reloads */
