@@ -1779,30 +1779,47 @@ const start = d => {
 hot?.ready ? hot.ready(start) : start(hot?.data ?? {});
 }
 
-/* ===== floating background shapes ===== */
+/* ===== floating background shapes =====
+   The page is split into an invisible grid. Each cell gets one shape placed
+   inside it with a margin, and the shape only drifts within its own cell,
+   so shapes fill the space evenly but never touch. */
 (function(){
   const shapes = {
     circle:'<svg viewBox="0 0 10 10"><circle cx="5" cy="5" r="5"/></svg>',
     square:'<svg viewBox="0 0 10 10"><rect width="10" height="10" rx="3"/></svg>',
-    star:'<svg viewBox="0 0 24 24"><path d="M12 1.5l3.1 6.6 7.2.9-5.3 5 1.4 7.1L12 17.6l-6.4 3.5L7 14l-5.3-5 7.2-.9z" stroke-linejoin="round"/></svg>',
+    star:'<svg viewBox="0 0 24 24"><path d="M12 1.5l3.1 6.6 7.2.9-5.3 5 1.4 7.1L12 17.6l-6.4 3.5L7 14l-5.3-5 7.2-.9z"/></svg>',
     heart:'<svg viewBox="0 0 24 22"><path d="M12 21S1 14 1 6.8A5.6 5.6 0 0 1 12 4a5.6 5.6 0 0 1 11 2.8C23 14 12 21 12 21z"/></svg>',
     blob:'<svg viewBox="0 0 20 20"><path d="M10 1c5 0 9 3 9 8.5S15 19 9.5 19 1 15.5 1 10 5 1 10 1z"/></svg>'
   };
-  const base = ['circle','star','heart','square','blob'];
-  const kinds = Array.from({length: 26}, (_, i) => base[i % base.length]);
+  const kinds = Object.keys(shapes);
   const box = document.getElementById('floaties'); if (!box) return;
   const r = (a, b) => a + Math.random() * (b - a);
-  kinds.forEach((k, i) => {
-    const el = document.createElement('div'); el.className = 'fl'; el.innerHTML = shapes[k];
-    const size = Math.round(r(16, 64));
-    const mv = () => Math.round(r(-120, 120)) + 'px';
-    Object.assign(el.style, { width: size + 'px', height: size + 'px', left: r(2, 94) + '%', top: ((i + r(0.1, 0.9)) / kinds.length * 100) + '%' });
-    el.style.setProperty('--d', Math.round(r(22, 40)) + 's');
-    el.style.setProperty('--dl', -Math.round(r(0, 30)) + 's');
-    el.style.setProperty('--dl2', -Math.round(r(0, 18)) + 's');
-    ['x1','y1','x2','y2','x3','y3'].forEach(v => el.style.setProperty('--' + v, mv()));
-    box.appendChild(el);
-  });
+  let lastW = 0, lastH = 0;
+  function build(){
+    const W = box.clientWidth, H = box.clientHeight;
+    if (!W || !H || (Math.abs(W - lastW) < 40 && Math.abs(H - lastH) < 120)) return;
+    lastW = W; lastH = H;
+    const cell = W < 600 ? 130 : 170;           // grid square size in px
+    const cols = Math.max(2, Math.round(W / cell)), cw = W / cols;
+    const rows = Math.max(2, Math.round(H / cell)), ch = H / rows;
+    box.textContent = '';
+    for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++){
+      const el = document.createElement('div'); el.className = 'fl';
+      el.innerHTML = shapes[kinds[Math.floor(Math.random() * kinds.length)]];
+      const size = Math.round(r(16, Math.min(cw, ch) * 0.34));
+      const pad = 12;                             // gap kept from the cell edge
+      const room = Math.max(0, (Math.min(cw, ch) - size) / 2 - pad); // how far it may drift
+      const cx = x * cw + cw / 2, cy = y * ch + ch / 2;
+      Object.assign(el.style, { width: size + 'px', height: size + 'px', left: (cx - size / 2) + 'px', top: (cy - size / 2) + 'px' });
+      el.style.setProperty('--d', Math.round(r(18, 34)) + 's');
+      el.style.setProperty('--dl', -Math.round(r(0, 30)) + 's');
+      el.style.setProperty('--dl2', -Math.round(r(0, 18)) + 's');
+      ['x1','y1','x2','y2','x3','y3'].forEach(v => el.style.setProperty('--' + v, Math.round(r(-room, room)) + 'px'));
+      box.appendChild(el);
+    }
+  }
+  build();
+  if (window.ResizeObserver) new ResizeObserver(() => { clearTimeout(build.t); build.t = setTimeout(build, 300); }).observe(box);
 })();
 </script>
 </body>
