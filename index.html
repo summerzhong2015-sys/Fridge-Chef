@@ -65,6 +65,7 @@ header{background:var(--hd);color:var(--hdink)}
       <h1>Snap your fridge.<br>Cook in minutes.</h1>
       <p>Take one photo of what's inside. Fridge Chef spots your ingredients and suggests three recipes you can make right now, with no typing and no extra shopping trip.</p>
       <div class="row">
+        <button class="go big2" id="analyzeBtn" disabled>What can I make?</button>
         <button class="go" id="scanBtn" disabled>Find my ingredients</button>
         <label class="cam" for="cam" tabindex="0" role="button" id="camBtn"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h3l2-2.5h6L17 7h3a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1z" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="13" r="3.6" fill="none" stroke="currentColor" stroke-width="2"/></svg>Take a picture of my fridge</label>
         <input type="file" id="cam" accept="image/*" capture="environment" hidden>
@@ -186,6 +187,7 @@ section.band{border-radius:36px 36px 0 0;margin-top:-30px;position:relative;padd
   <div class="wrap">
     <div class="sechead"><span class="num">3</span><div><p class="tagline">made from what you have</p><h2>Your recipes</h2></div></div>
     <p class="lead" id="recLead">Each one uses mostly what you already have.</p>
+    <div class="toppick" id="topPick" hidden><span class="tpbadge">Our pick for you</span><div><p class="tptitle" id="topTitle"></p><p class="tpwhy" id="topWhy"></p></div></div>
     <div class="cards" id="cards"></div>
     <div class="row"><button class="again" id="moreBtn">Show 3 different recipes</button><button class="again" id="restartBtn" style="background:#fff;color:var(--hdink);border:2px solid var(--b3)">Start over with a new photo</button></div>
   </div>
@@ -323,7 +325,10 @@ footer{padding-block:24px 90px;color:var(--soft);font-size:17px}
 /* ===== neat, same-size boxes ===== */
 [hidden]{display:none!important}
 .hero .row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
-.hero .row .cam{grid-column:1/-1}
+.hero .row .cam,.hero .row .big2{grid-column:1/-1}
+.hero .row .big2{font-size:19px!important;min-height:58px;background:#C9F2DD;color:#1E3D29;border:2px solid #1E7A52}
+.hero .row .big2:not(:disabled){animation:nudge 1.2s ease-in-out 2}
+@keyframes nudge{50%{transform:scale(1.03)}}
 .hero .row button{width:100%;font-size:15px;padding:10px 8px;min-height:52px;line-height:1.2}
 @media(max-width:560px){.hero .row{grid-template-columns:minmax(0,1fr)}}
 /* recipe book tiles: same height, title on 2 lines max, opened recipe spans the full row */
@@ -357,6 +362,15 @@ footer{padding-block:24px 90px;color:var(--soft);font-size:17px}
 .acts{display:grid!important;grid-template-columns:repeat(auto-fit,minmax(110px,1fr))}
 .acts button{font-size:15px!important;padding:8px!important;text-align:center}
 
+</style>
+<style>
+.toppick{display:flex;align-items:center;gap:18px;flex-wrap:wrap;background:#FFFFFF;border:3px solid var(--deep);border-radius:24px;padding:18px 24px;margin:0 0 20px;box-shadow:0 8px 24px rgba(194,69,106,.15)}
+.tpbadge{background:var(--deep);color:#fff;font-weight:800;border-radius:999px;padding:6px 16px;font-size:16px}
+.tptitle{font-family:'Dancing Script',cursive;font-size:30px;font-weight:700;margin:0;color:#2D2340}
+.tpwhy{margin:2px 0 0;color:#4a3f5c;font-size:16px}
+.card.toprec{outline:4px solid var(--deep);outline-offset:-4px;position:relative}
+.topb{position:absolute;top:-14px;left:20px;background:var(--deep);color:#fff;font-weight:800;font-size:15px;padding:4px 14px;border-radius:999px;box-shadow:0 4px 10px rgba(194,69,106,.3)}
+.cards{padding-top:14px}
 </style>
 <script>
 {
@@ -507,8 +521,8 @@ function showPhoto(blob){
   $('dropInner').innerHTML = '';
   const img = document.createElement('img'); img.alt = 'Your fridge photo'; img.src = URL.createObjectURL(blob);
   $('dropInner').appendChild(img);
-  $('scanBtn').disabled = false;
-  $('heroMsg').textContent = 'Nice photo! Now tap "Find my ingredients".';
+  $('scanBtn').disabled = false; $('analyzeBtn').disabled = false;
+  $('heroMsg').textContent = 'Nice photo! Tap "What can I make?" for recipes right away, or "Find my ingredients" to check the list first.';
 }
 async function useFile(f){
   if (!f || !f.type.startsWith('image/')){ $('heroMsg').textContent = 'That file is not a photo. Try a JPG or PNG.'; return; }
@@ -556,15 +570,15 @@ function drawSample(){
   ball(640,965,28,'#f5efe0'); label('GARLIC',640,1020);
   return new Promise(r => c.toBlob(r, 'image/jpeg', 0.9));
 }
-$('sampleBtn').addEventListener('click', async () => { showPhoto(await drawSample()); $('heroMsg').textContent = 'Sample fridge loaded. Tap "Find my ingredients".'; });
+$('sampleBtn').addEventListener('click', async () => { showPhoto(await drawSample()); $('heroMsg').textContent = 'Sample fridge loaded. Tap "What can I make?" or "Find my ingredients".'; });
 
 /* step 1: photo -> ingredients */
-$('scanBtn').addEventListener('click', async () => {
+async function scanPhoto(scroll = true){
   const msg = $('heroMsg');
   const s = await getSample();
-  if (!s){ msg.textContent = 'The AI is not available here. Open Fridge Chef on claude.ai or on your Vercel link.'; return; }
-  if (!photo) return;
-  $('scanBtn').disabled = true; drop.classList.add('busy'); msg.textContent = 'Looking inside your fridge...';
+  if (!s){ msg.textContent = 'The AI is not available here. Open Fridge Chef on claude.ai or on your Vercel link.'; return false; }
+  if (!photo) return false;
+  $('scanBtn').disabled = true; $('analyzeBtn').disabled = true; drop.classList.add('busy'); msg.textContent = 'Looking inside your fridge...';
   try {
     const out = await s.json(
       'You are looking at a photo of the inside of a fridge or pantry. List every food ingredient you can see. ' +
@@ -580,9 +594,19 @@ $('scanBtn').addEventListener('click', async () => {
     else msg.textContent = `Found ${list.length} ingredients` + (guesses ? `, including ${guesses} best guess${guesses > 1 ? 'es' : ''} for blurry items. Check the ones marked "maybe".` : '!') + (out?.blurry && out?.tip ? ` Tip: ${out.tip}` : '');
     state.ingredients = list; state.recipes = []; state.steps = {};
     renderTags(); $('ingSec').hidden = false; $('recSec').hidden = true; setStep(2);
-    $('ingSec').scrollIntoView({ behavior: 'smooth' });
-  } catch(e){ aiError(e, msg); }
-  finally { drop.classList.remove('busy'); $('scanBtn').disabled = false; }
+    if (scroll) $('ingSec').scrollIntoView({ behavior: 'smooth' });
+    return list.length > 0;
+  } catch(e){ aiError(e, msg); return false; }
+  finally { drop.classList.remove('busy'); $('scanBtn').disabled = false; $('analyzeBtn').disabled = false; }
+}
+$('scanBtn').addEventListener('click', () => scanPhoto(true));
+/* one tap: read the photo, then go straight to recipes and a top pick */
+$('analyzeBtn').addEventListener('click', async () => {
+  const ok = await scanPhoto(false);
+  if (!ok) return;
+  $('heroMsg').textContent += ' Now finding what you can make...';
+  await makeRecipes(false);
+  if (state.recipes.length) $('heroMsg').textContent = `Found ${state.ingredients.length} ingredients and ${state.recipes.length} recipes. Scroll down to see our pick!`;
 });
 
 /* step 2: edit list */
@@ -641,9 +665,11 @@ async function makeRecipes(different){
       (dietText() ? dietText() + '\n' : '') + (kidsText() ? kidsText() + '\n' : '') +
       (soonList.length ? `IMPORTANT: these are about to go bad, so every recipe should use as many of them as possible: ${soonList.join(', ')}.\n` : '') +
       `Suggest 3 different, realistic recipes built ONLY from their ingredients plus the basic pantry items. The main ingredients of every recipe must come from their list. Never add a main ingredient they don't have (for example, no strawberries or chocolate unless listed). At most 2 small extra items may go in "missing". Each recipe must fit the time. Cook for ${state.servings} ${state.servings === 1 ? 'person' : 'people'} and give ingredient amounts for that many. Write 5 to 7 clear, descriptive steps for a beginner: say what heat to use, how long, and what it should look like when done.${prev}\n` +
-      `Reply ONLY with JSON: {"recipes":[{"title":"","time":"25 min","servings":2,"why":"one short sentence","difficulty":"Easy","ingredients":["2 eggs","1 cup spinach"],"uses":["eggs"],"usesUp":["spinach"],"missing":["soy sauce"],"checkFirst":["milk"],"steps":["..."]}]}. "usesUp" lists which of the about-to-go-bad items the recipe uses ([] if none). "missing" lists only items they do not have; use [] if none.`,
+      `Also choose the ONE recipe you recommend most (the one that uses up the most food that is about to go bad, then the most of their ingredients, and fits the time best). Reply ONLY with JSON: {"topPick":0,"topReason":"one short friendly sentence on why","recipes":[{"title":"","time":"25 min","servings":2,"why":"one short sentence","difficulty":"Easy","ingredients":["2 eggs","1 cup spinach"],"uses":["eggs"],"usesUp":["spinach"],"missing":["soy sauce"],"checkFirst":["milk"],"steps":["..."]}]}. "usesUp" lists which of the about-to-go-bad items the recipe uses ([] if none). "missing" lists only items they do not have; use [] if none.`,
       { modelTier: 'default' });
     const have = state.ingredients.map(i => i.name);
+    const pickIdx = Number.isInteger(out?.topPick) ? out.topPick : -1;
+    (out?.recipes || []).forEach((r, k) => { if (r && k === pickIdx){ r._top = true; r._reason = String(out.topReason || ''); } });
     const recs = (out?.recipes || []).filter(r => r && r.title && Array.isArray(r.steps)).map(r => {
       r.uses = (r.uses || []).filter(u => have.some(h => sameFood(h, u)));
       r.usesUp = (r.usesUp || []).filter(u => soonList.some(h => sameFood(h, u)));
@@ -653,6 +679,11 @@ async function makeRecipes(different){
       return r;
     }).filter(r => r.uses.length >= Math.min(2, have.length) && r.missing.length <= 3).slice(0,3);
     if (!recs.length) throw { code: 'no_match' };
+    if (!recs.some(r => r._top)){
+      const best = recs.reduce((a, b) => ((b.usesUp || []).length * 2 + b.uses.length) > ((a.usesUp || []).length * 2 + a.uses.length) ? b : a);
+      best._top = true; best._reason = (best.usesUp || []).length ? `It uses up your ${best.usesUp.join(', ')} before it goes bad.` : 'It uses the most of what you already have.';
+    }
+    recs.sort((a, b) => (b._top ? 1 : 0) - (a._top ? 1 : 0));
     state.recipes = recs; state.steps = {};
     renderRecipes(); msg.textContent = '';
     $('recSec').hidden = false; setStep(3);
@@ -667,15 +698,18 @@ $('restartBtn').addEventListener('click', () => {
   $('ingSec').hidden = true; $('recSec').hidden = true; $('avoid').value = '';
   $('drop').classList.remove('has');
   $('dropInner').innerHTML = '<span class="big" style="display:inline-block;border-radius:999px;font-weight:700">Upload a fridge photo</span><small>Tap to choose a saved photo or drag one here. On a phone you can also take one with the camera.</small>';
-  $('file').value = ''; $('cam').value = ''; $('scanBtn').disabled = true; $('heroMsg').textContent = ''; setStep(1);
+  $('file').value = ''; $('cam').value = ''; $('scanBtn').disabled = true; $('analyzeBtn').disabled = true; $('heroMsg').textContent = ''; setStep(1);
   window.scrollTo({ top: 0, behavior: 'smooth' });
 });
 
 function renderRecipes(){
   $('recLead').textContent = `Each one uses mostly what you already have and fits in about ${state.time} minutes.`;
+  const top = state.recipes.find(r => r._top);
+  $('topPick').hidden = !top;
+  if (top){ $('topTitle').textContent = top.title; $('topWhy').textContent = top._reason || ''; }
   $('cards').innerHTML = state.recipes.map((r,n) => {
     const miss = (r.missing || []);
-    return `<article class="card" data-n="${n}">
+    return `<article class="card${r._top ? ' toprec' : ''}" data-n="${n}">${r._top ? '<span class="topb">★ Top pick</span>' : ''}
       <h3>${esc(r.title)}</h3>
       <div class="meta"><span>⏱ ${esc(r.time || state.time + ' min')}</span>${r.servings ? `<span>Serves ${esc(r.servings)}</span>` : ''}</div>
       <p>${esc(r.why || '')}</p>
