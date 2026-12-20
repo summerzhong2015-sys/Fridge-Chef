@@ -18,7 +18,16 @@ Made for AI hack day.
 ## Files
 
 - `index.html`: the whole app (HTML, CSS and JavaScript in one file)
+- `api/claude.js`: a small Vercel server function that calls the Claude API (`claude-sonnet-5-5`) with the secret API key
 
-## Note
+## Run it on Vercel
 
-This version uses Claude built into claude.ai artifacts to read photos and write recipes, so the AI steps work when the page is opened on claude.ai. To run it anywhere else, swap the AI calls for a small server that calls the Claude API (`claude-sonnet-5-5`) and keeps the API key in a `.env` file.
+1. Import this repository on vercel.com (Add New > Project > Fridge-Chef > Import).
+2. Before or after deploying, go to **Settings > Environment Variables** and add:
+   - Name: `ANTHROPIC_API_KEY`
+   - Value: your Claude API key
+3. Redeploy (Deployments > the latest one > ... > Redeploy) so the key is picked up.
+
+The API key stays on Vercel's server and is never sent to the browser. Set a monthly spending limit in the Claude Console, because anyone with the link can use the app.
+
+On claude.ai the app uses Claude built in, so no key is needed there.

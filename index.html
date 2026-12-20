@@ -232,8 +232,37 @@ let photo = null, sample = null, sampleTried = false, tts = null, speakingCard =
 
 function setStep(n){ ['s1','s2','s3'].forEach((s,i)=>$(s).classList.toggle('on', i===n-1)); }
 
+/* On claude.ai the page uses Claude built in. Anywhere else (like Vercel) it calls
+   our own /api/claude server function, which keeps the API key secret. */
+function parseJsonLoose(t){
+  try { return JSON.parse(t); } catch(_){}
+  const f = t.match(/```(?:json)?\s*([\s\S]*?)```/); if (f){ try { return JSON.parse(f[1]); } catch(_){} }
+  const a = t.search(/[\[{]/), b = Math.max(t.lastIndexOf('}'), t.lastIndexOf(']'));
+  if (a >= 0 && b > a){ try { return JSON.parse(t.slice(a, b + 1)); } catch(_){} }
+  throw { code: 'invalid_json', text: t };
+}
+const blobToB64 = blob => new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res({ type: blob.type || 'image/jpeg', data: String(r.result).split(',')[1] }); r.onerror = rej; r.readAsDataURL(blob); });
+function makeApiSample(){
+  const call = async (input, opts = {}) => {
+    const imgs = opts.images ? await Promise.all([].concat(opts.images).map(blobToB64)) : [];
+    let r;
+    try { r = await fetch('/api/claude', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ prompt: String(input), images: imgs }) }); }
+    catch(_){ throw { code: 'upstream_error' }; }
+    const data = await r.json().catch(() => ({}));
+    if (!r.ok) throw { code: data.code || (r.status === 404 ? 'no_server' : 'upstream_error'), message: data.error };
+    return data.text;
+  };
+  const f = async (input, opts) => ({ text: await call(input, opts), truncated: false });
+  f.json = async (input, opts) => parseJsonLoose(await call(input, opts));
+  f.limits = async () => ({ maxPromptBytes: 20000, images: { maxCount: 1 } });
+  return f;
+}
 async function getSample(){
-  if (!sampleTried){ sampleTried = true; try { sample = await window.claude?.use?.('sample'); } catch(e){ sample = null; } }
+  if (!sampleTried){
+    sampleTried = true;
+    if (!window.claude?.use) sample = makeApiSample();
+    else { try { sample = await window.claude.use('sample'); } catch(e){ sample = null; } }
+  }
   return sample;
 }
 getSample().then(async smp => {
@@ -271,7 +300,23 @@ function speakStep(n){
     if (e?.code === 'not_granted'){ tts = null; speakingCard = pendingCard = -1; markSay(); }
   });
 }
-Promise.resolve(window.claude?.use?.('tts')).then(t => {
+function browserTts(){
+  if (!('speechSynthesis' in window)) return null;
+  const cbs = [], emit = st => cbs.forEach(cb => cb({ state: st }));
+  return {
+    speak: text => new Promise((res, rej) => {
+      speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(text);
+      u.onstart = () => emit('speaking');
+      u.onend = () => { emit('idle'); res(); };
+      u.onerror = () => { emit('idle'); rej({ code: 'upstream_error' }); };
+      speechSynthesis.speak(u);
+    }),
+    stop: () => { speechSynthesis.cancel(); emit('idle'); },
+    onState: cb => cbs.push(cb)
+  };
+}
+Promise.resolve(window.claude?.use ? window.claude.use('tts') : browserTts()).then(t => {
   if (!t) return;
   tts = t;
   t.onState(({ state: s }) => {
@@ -295,7 +340,11 @@ function aiError(e, el){
     session_expired: 'You are signed out of Claude. Sign in again and reload the page.',
     sampling_disabled: "Claude's AI isn't available for this account here.",
     capability_disabled: "The AI can't be used in this view. Open the app on claude.ai in a web browser.",
-    upstream_error: 'The connection to the AI dropped. Please try again.'
+    upstream_error: 'The connection to the AI dropped. Please try again.',
+    no_api_key: 'The Claude API key is not set up yet. Add ANTHROPIC_API_KEY in Vercel and redeploy.',
+    bad_api_key: 'The Claude API key is wrong or has no credit. Check it in Vercel and in the Claude Console.',
+    no_server: "The AI server part isn't running. Make sure the api folder was uploaded and the app is on Vercel.",
+    invalid_request: 'The AI could not handle that request. Try a smaller photo or try again.'
   };
   el.textContent = (msgs[code] || 'Something went wrong with the AI. Please try again.') + ` (error: ${code})`;
   if (code === 'images_unavailable' || code === 'capability_disabled') $('typeBtn').classList.add('pulse');
@@ -377,7 +426,7 @@ $('sampleBtn').addEventListener('click', async () => { showPhoto(await drawSampl
 $('scanBtn').addEventListener('click', async () => {
   const msg = $('heroMsg');
   const s = await getSample();
-  if (!s){ msg.textContent = 'The AI is not available in this view. Open the page in Claude to use it.'; return; }
+  if (!s){ msg.textContent = 'The AI is not available here. Open Fridge Chef on claude.ai or on your Vercel link.'; return; }
   if (!photo) return;
   $('scanBtn').disabled = true; drop.classList.add('busy'); msg.textContent = 'Looking inside your fridge...';
   try {
@@ -431,7 +480,7 @@ async function makeRecipes(different){
   const msg = $('cookMsg');
   if (!state.ingredients.length){ msg.textContent = 'Add at least one ingredient first.'; return; }
   const s = await getSample();
-  if (!s){ msg.textContent = 'The AI is not available in this view. Open the page in Claude to use it.'; return; }
+  if (!s){ msg.textContent = 'The AI is not available here. Open Fridge Chef on claude.ai or on your Vercel link.'; return; }
   const btns = [$('cookBtn'), $('moreBtn')]; btns.forEach(b => b.disabled = true);
   msg.textContent = 'Cooking up ideas...'; $('recLead').textContent = 'Cooking up ideas...';
   const avoid = state.avoid.trim();
@@ -544,7 +593,7 @@ $('aiFindBtn').addEventListener('click', async () => {
   const q = $('srchIn').value.trim(); if (!q) return;
   const msg = $('srchMsg'), btn = $('aiFindBtn');
   const s = await getSample();
-  if (!s){ msg.textContent = 'The AI is not available in this view. Open the page on claude.ai to use it.'; return; }
+  if (!s){ msg.textContent = 'The AI is not available here. Open Fridge Chef on claude.ai or on your Vercel link.'; return; }
   btn.disabled = true; msg.textContent = `Finding a simple "${q}" recipe...`;
   try {
     const r = await s.json(
