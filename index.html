@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fridge Chef</title>
+<meta name="claude:search" content="Fridge Chef turns a photo of your fridge into three recipes you can cook right now. Upload a photo or use the sample fridge, fix the ingredient list the AI finds, pick your time and foods to avoid, then cook step by step. Bright tomato-red cooking app look, phone-first, like a recipe finder or what-can-I-cook tool.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#17110f);--ink:light-dark(#22140f,#fbefe9);--soft:light-dark(#6d5a52,#cbb5ab);--red:#e5432a;--redd:light-dark(#c9341d,#ff6a50);--sun:#ffcf3f;--leaf:light-dark(#1e6b3a,#5fd38a);--card:light-dark(#fff7f2,#241915);--line:light-dark(#f0d9cf,#3d2a23)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Rubik,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.05;margin:0}
+button,input{font:inherit}
+button{cursor:pointer;min-height:44px;border-radius:999px;border:0;padding:10px 20px;font-weight:700}
+:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{background:var(--red);color:#fff}
+.top{display:flex;align-items:center;justify-content:space-between;padding-block:16px;gap:12px}
+.logo{font-weight:800;font-size:22px;display:flex;align-items:center;gap:10px}
+.logo svg{flex:none}
+.steps{display:flex;gap:6px;flex-wrap:wrap;font-size:14px}
+.steps span{background:rgba(255,255,255,.18);padding:4px 12px;border-radius:999px}
+.steps span.on{background:var(--sun);color:#22140f;font-weight:700}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:32px;align-items:center;padding-block:28px 40px}
+.hero h1{font-size:clamp(34px,6vw,52px);font-weight:800}
+.hero p{font-size:17px;max-width:34em;opacity:.95}
+.drop{background:#fff;color:#22140f;border-radius:28px;min-height:340px;display:grid;place-items:center;text-align:center;padding:20px;border:4px dashed rgba(229,67,42,.35);position:relative;overflow:hidden}
+.drop.has{border-style:solid;padding:0}
+.drop img{width:100%;height:100%;max-height:440px;object-fit:cover;display:block}
+.drop .big{background:var(--red);color:#fff;font-size:18px;padding:16px 28px}
+.drop small{display:block;color:#6d5a52;margin-top:10px}
+.drop.over{border-color:var(--red)}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+.ghost{background:transparent;color:#fff;border:2px solid #fff}
+.go{background:var(--sun);color:#22140f}
+.go:disabled{opacity:.55;cursor:wait}
+.scan{position:absolute;inset:0;background:linear-gradient(transparent 40%,rgba(255,207,63,.55) 50%,transparent 60%);background-size:100% 200%;animation:scan 1.4s linear infinite;display:none}
+.busy .scan{display:block}
+@keyframes scan{from{background-position:0 100%}to{background-position:0 -100%}}
+@media(max-width:820px){.hero{grid-template-columns:minmax(0,1fr)}.drop{min-height:260px}}
+</style>
+<header>
+  <div class="wrap top">
+    <div class="logo"><svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><rect x="7" y="2" width="20" height="30" rx="4" fill="#fff"/><line x1="7" y1="13" x2="27" y2="13" stroke="#e5432a" stroke-width="2"/><rect x="10" y="6" width="2.5" height="4" rx="1" fill="#e5432a"/><rect x="10" y="17" width="2.5" height="6" rx="1" fill="#e5432a"/></svg>Fridge Chef</div>
+    <div class="steps" aria-label="Progress"><span id="s1" class="on">1 Photo</span><span id="s2">2 Ingredients</span><span id="s3">3 Recipes</span></div>
+  </div>
+  <div class="wrap hero">
+    <div>
+      <h1>Snap your fridge.<br>Cook in minutes.</h1>
+      <p>Take one photo of what's inside. Fridge Chef spots your ingredients and suggests three recipes you can make right now, with no typing and no extra shopping trip.</p>
+      <div class="row">
+        <button class="go" id="scanBtn" disabled>Find my ingredients</button>
+        <button class="ghost" id="sampleBtn">Try the sample fridge</button>
+      </div>
+      <p id="heroMsg" role="status" aria-live="polite" style="font-size:15px;min-height:1.5em;margin-top:12px"></p>
+    </div>
+    <label class="drop" id="drop" for="file">
+      <div id="dropInner">
+        <span class="big" style="display:inline-block;border-radius:999px;font-weight:700">Upload a fridge photo</span>
+        <small>Tap to choose a photo or drag one here. JPG or PNG.</small>
+      </div>
+      <div class="scan"></div>
+      <input type="file" id="file" accept="image/*" hidden>
+    </label>
+  </div>
+</header>
+
+<style>
+section.band{padding-block:40px}
+.band h2{font-size:clamp(28px,4vw,40px);font-weight:800;margin-bottom:8px}
+.lead{color:var(--soft);margin:0 0 20px}
+.grid2{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:28px}
+.tags{display:flex;flex-wrap:wrap;gap:10px}
+.tag{background:var(--card);color:var(--ink);border:2px solid var(--line);font-weight:500;display:inline-flex;align-items:center;gap:8px;padding:8px 14px}
+.tag:hover{border-color:var(--red)}
+.tag b{color:var(--redd);font-size:18px;line-height:1}
+.tag i{font-style:normal;color:var(--soft);font-size:14px}
+.add{display:flex;gap:8px;margin-top:16px}
+.add input,.field input{flex:1;font-size:16px;padding:12px 16px;border-radius:14px;border:2px solid var(--line);background:var(--bg);color:var(--ink);min-height:48px}
+.add button{background:var(--leaf);color:#fff}
+.panel{background:var(--card);border-radius:24px;padding:22px;border:2px solid var(--line)}
+.panel h3{font-size:18px;margin-bottom:10px}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
+.chip{background:var(--bg);color:var(--ink);border:2px solid var(--line)}
+.chip[aria-pressed=true]{background:var(--red);border-color:var(--red);color:#fff}
+.field label{display:block;font-weight:500;margin-bottom:6px}
+.field input{width:100%}
+.cook{width:100%;margin-top:18px;background:var(--red);color:#fff;font-size:18px;padding:14px}
+.cook:disabled{opacity:.55;cursor:wait}
+.empty{color:var(--soft);font-style:italic}
+@media(max-width:820px){.grid2{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band" id="ingSec" hidden>
+  <div class="wrap grid2">
+    <div>
+      <h2>Here's what I found</h2>
+      <p class="lead">Tap an item to remove it if it's wrong. Add anything the photo missed.</p>
+      <div class="tags" id="tags"></div>
+      <form class="add" id="addForm">
+        <label for="addIn" style="position:absolute;left:-9999px">Add an ingredient</label>
+        <input id="addIn" placeholder="Add an ingredient, like rice" autocomplete="off">
+        <button type="submit">Add</button>
+      </form>
+    </div>
+    <div class="panel">
+      <h3>How much time do you have?</h3>
+      <div class="chips" id="times">
+        <button class="chip" data-t="15" aria-pressed="false">15 min</button>
+        <button class="chip" data-t="30" aria-pressed="true">30 min</button>
+        <button class="chip" data-t="60" aria-pressed="false">60 min</button>
+      </div>
+      <div class="field">
+        <label for="avoid">Foods to avoid (optional)</label>
+        <input id="avoid" placeholder="e.g. peanuts, pork, mushrooms">
+      </div>
+      <button class="cook" id="cookBtn">Show me 3 recipes</button>
+      <p id="cookMsg" role="status" aria-live="polite" style="margin:10px 0 0;min-height:1.5em"></p>
+    </div>
+  </div>
+</section>
+
+<style>
+#recSec{background:var(--sun);color:#22140f}
+#recSec .lead{color:#5a4511}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:20px}
+.card{background:#fff;border-radius:24px;padding:22px;display:flex;flex-direction:column;gap:12px;box-shadow:0 6px 0 rgba(0,0,0,.08)}
+.card h3{font-size:24px;font-weight:800}
+.meta{display:flex;gap:8px;flex-wrap:wrap;font-size:14px}
+.meta span{background:#fff1d1;padding:3px 10px;border-radius:999px}
+.card h4{margin:4px 0 0;font-size:15px}
+.card ul{margin:0;padding-left:20px}
+.miss{background:#ffe9e4;border-radius:14px;padding:10px 14px;font-size:15px}
+.miss.none{background:#e3f4e8}
+.stepbox{background:#fff7f2;border-radius:16px;padding:14px;min-height:96px}
+.stepbox .n{font-weight:700;color:#c9341d;font-size:14px}
+.ctl{display:flex;gap:8px;flex-wrap:wrap;margin-top:auto}
+.ctl button{background:#22140f;color:#fff;flex:1}
+.ctl .alt{background:transparent;color:#22140f;border:2px solid #22140f}
+.again{background:#22140f;color:#fff;margin-top:24px}
+</style>
+<section class="band" id="recSec" hidden>
+  <div class="wrap">
+    <h2>Dinner ideas from your fridge</h2>
+    <p class="lead" id="recLead">Each one uses mostly what you already have.</p>
+    <div class="cards" id="cards"></div>
+    <div class="row"><button class="again" id="moreBtn">Show 3 different recipes</button><button class="again" id="restartBtn" style="background:transparent;color:#22140f;border:2px solid #22140f">Start over with a new photo</button></div>
+  </div>
+</section>
+
+<style>
+footer{padding-block:24px;color:var(--soft);font-size:14px}
+</style>
+<footer class="wrap">Fridge Chef — made for AI hack day. Recipes are AI suggestions; check allergies and cook food safely.</footer>
+
+<script>
+{
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let state = { ingredients: [], time: 30, avoid: '', recipes: [], steps: {} };
+let photo = null, sample = null, sampleTried = false;
+
+function setStep(n){ ['s1','s2','s3'].forEach((s,i)=>$(s).classList.toggle('on', i===n-1)); }
+
+async function getSample(){
+  if (!sampleTried){ sampleTried = true; try { sample = await window.claude?.use?.('sample'); } catch(e){ sample = null; } }
+  return sample;
+}
+getSample();
+
+function aiError(e, el){
+  const code = e?.code;
+  el.textContent = code === 'rate_limited' ? 'The AI is busy right now. Wait a moment and try again.'
+    : code === 'not_granted' ? 'AI access was not allowed, so Fridge Chef cannot read photos here.'
+    : 'Oops, the AI got confused. Please try again.';
+}
+
+/* photo handling */
+function shrink(src){
+  return new Promise((res, rej) => {
+    const img = new Image();
+    img.onload = () => {
+      const s = Math.min(1, 1024 / Math.max(img.width, img.height));
+      const c = document.createElement('canvas');
+      c.width = Math.round(img.width*s); c.height = Math.round(img.height*s);
+      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+      c.toBlob(b => b ? res(b) : rej(), 'image/jpeg', 0.85);
+    };
+    img.onerror = rej;
+    img.src = src;
+  });
+}
+function showPhoto(blob){
+  photo = blob;
+  const d = $('drop'); d.classList.add('has');
+  $('dropInner').innerHTML = '';
+  const img = document.createElement('img'); img.alt = 'Your fridge photo'; img.src = URL.createObjectURL(blob);
+  $('dropInner').appendChild(img);
+  $('scanBtn').disabled = false;
+  $('heroMsg').textContent = 'Nice photo! Now tap "Find my ingredients".';
+}
+async function useFile(f){
+  if (!f || !f.type.startsWith('image/')){ $('heroMsg').textContent = 'That file is not a photo. Try a JPG or PNG.'; return; }
+  try { showPhoto(await shrink(URL.createObjectURL(f))); } catch(e){ $('heroMsg').textContent = 'Could not open that photo. Try another one.'; }
+}
+$('file').addEventListener('change', e => useFile(e.target.files[0]));
+const drop = $('drop');
+drop.addEventListener('dragover', e => { e.preventDefault(); drop.classList.add('over'); });
+drop.addEventListener('dragleave', () => drop.classList.remove('over'));
+drop.addEventListener('drop', e => { e.preventDefault(); drop.classList.remove('over'); useFile(e.dataTransfer.files[0]); });
+
+/* sample fridge, drawn so the AI can read it */
+function drawSample(){
+  const c = document.createElement('canvas'); c.width = 900; c.height = 1100;
+  const g = c.getContext('2d');
+  g.fillStyle = '#dfe7ec'; g.fillRect(0,0,900,1100);
+  g.fillStyle = '#ffffff'; g.fillRect(40,40,820,1020);
+  g.fillStyle = '#fffbe6'; g.fillRect(60,60,780,980);
+  g.strokeStyle = '#b8c6cf'; g.lineWidth = 8;
+  [330, 600, 860].forEach(y => { g.beginPath(); g.moveTo(60,y); g.lineTo(840,y); g.stroke(); });
+  const label = (t,x,y) => { g.fillStyle = '#222'; g.font = 'bold 26px sans-serif'; g.textAlign = 'center'; g.fillText(t,x,y); };
+  const rect = (x,y,w,h,col,r=10) => { g.fillStyle = col; g.beginPath(); g.roundRect(x,y,w,h,r); g.fill(); };
+  const ball = (x,y,r,col) => { g.fillStyle = col; g.beginPath(); g.arc(x,y,r,0,7); g.fill(); };
+  // shelf 1: milk, eggs, cheese, butter
+  rect(100,120,90,200,'#f4f8ff'); rect(115,95,60,30,'#3d7be0'); label('MILK',145,230);
+  rect(240,240,220,80,'#d9b99a',8); for(let i=0;i<6;i++) ball(270+i*35,235,16,'#fff6e6'); label('EGGS',350,295);
+  g.fillStyle='#ffd84a'; g.beginPath(); g.moveTo(510,320); g.lineTo(650,320); g.lineTo(650,250); g.closePath(); g.fill(); label('CHEESE',600,345-20);
+  rect(690,260,120,60,'#fff3b0'); label('BUTTER',750,300);
+  // shelf 2: chicken, yogurt, leftover rice
+  rect(100,470,220,120,'#f7c9c0'); rect(100,470,220,120,'rgba(255,255,255,.35)'); label('CHICKEN',210,540);
+  rect(370,500,90,90,'#ffffff'); rect(370,500,90,22,'#ff7aa8',4); label('YOGURT',415,560);
+  rect(520,500,180,90,'#cfe3f2'); label('COOKED RICE',610,555);
+  // shelf 3 (veg): tomatoes, spinach, bell pepper, lemon
+  ball(140,800,38,'#e5432a'); ball(215,815,34,'#e5432a'); label('TOMATOES',180,760);
+  rect(300,760,170,90,'#3f9b4f',30); label('SPINACH',385,812);
+  ball(560,805,42,'#ff8c1a'); label('BELL PEPPER',560,760);
+  g.fillStyle='#ffe23d'; g.beginPath(); g.ellipse(730,810,52,36,0,0,7); g.fill(); label('LEMON',730,760);
+  // drawer: carrots, onion, garlic
+  rect(80,890,740,140,'#e9f2f7',18);
+  for(let i=0;i<3;i++){ g.fillStyle='#ff7a1a'; g.beginPath(); g.moveTo(130+i*40,920); g.lineTo(160+i*40,920); g.lineTo(145+i*40,1010); g.closePath(); g.fill(); }
+  label('CARROTS',190,1020);
+  ball(430,960,40,'#c88f5a'); label('ONION',430,1020);
+  ball(640,965,28,'#f5efe0'); label('GARLIC',640,1020);
+  return new Promise(r => c.toBlob(r, 'image/jpeg', 0.9));
+}
+$('sampleBtn').addEventListener('click', async () => { showPhoto(await drawSample()); $('heroMsg').textContent = 'Sample fridge loaded. Tap "Find my ingredients".'; });
+
+/* step 1: photo -> ingredients */
+$('scanBtn').addEventListener('click', async () => {
+  const msg = $('heroMsg');
+  const s = await getSample();
+  if (!s){ msg.textContent = 'The AI is not available in this view. Open the page in Claude to use it.'; return; }
+  if (!photo) return;
+  $('scanBtn').disabled = true; drop.classList.add('busy'); msg.textContent = 'Looking inside your fridge...';
+  try {
+    const out = await s.json(
+      'You are looking at a photo of the inside of a fridge or pantry. List every food ingredient you can clearly see. ' +
+      'Use short everyday names (e.g. "eggs", "spinach"). Give a rough amount if you can tell. Skip anything you are unsure about. ' +
+      'Reply ONLY with JSON in this shape: {"ingredients":[{"name":"eggs","amount":"about 6"}]}',
+      { images: [photo], modelTier: 'default' });
+    const list = (out?.ingredients || []).filter(i => i && i.name).map(i => ({ name: String(i.name).toLowerCase(), amount: i.amount ? String(i.amount) : '' }));
+    if (!list.length){ msg.textContent = "I couldn't spot any food. Try a clearer, brighter photo, or add items by hand below."; }
+    else msg.textContent = `Found ${list.length} ingredients!`;
+    state.ingredients = list; state.recipes = []; state.steps = {};
+    renderTags(); $('ingSec').hidden = false; $('recSec').hidden = true; setStep(2);
+    $('ingSec').scrollIntoView({ behavior: 'smooth' });
+  } catch(e){ aiError(e, msg); }
+  finally { drop.classList.remove('busy'); $('scanBtn').disabled = false; }
+});
+
+/* step 2: edit list */
+function renderTags(){
+  const t = $('tags');
+  t.innerHTML = state.ingredients.length
+    ? state.ingredients.map((i,n) => `<button class="tag" data-n="${n}" aria-label="Remove ${esc(i.name)}">${esc(i.name)}${i.amount ? ` <i>${esc(i.amount)}</i>` : ''} <b aria-hidden="true">×</b></button>`).join('')
+    : '<p class="empty">No ingredients yet. Add some below.</p>';
+}
+$('tags').addEventListener('click', e => {
+  const b = e.target.closest('.tag'); if (!b) return;
+  state.ingredients.splice(+b.dataset.n, 1); renderTags();
+});
+$('addForm').addEventListener('submit', e => {
+  e.preventDefault();
+  const v = $('addIn').value.trim().toLowerCase();
+  if (!v) return;
+  v.split(',').map(x => x.trim()).filter(Boolean).forEach(name => { if (!state.ingredients.some(i => i.name === name)) state.ingredients.push({ name, amount: '' }); });
+  $('addIn').value = ''; renderTags();
+});
+$('times').addEventListener('click', e => {
+  const b = e.target.closest('.chip'); if (!b) return;
+  state.time = +b.dataset.t;
+  $('times').querySelectorAll('.chip').forEach(c => c.setAttribute('aria-pressed', c === b));
+});
+$('avoid').addEventListener('input', e => state.avoid = e.target.value);
+
+/* step 3: recipes */
+async function makeRecipes(different){
+  const msg = $('cookMsg');
+  if (!state.ingredients.length){ msg.textContent = 'Add at least one ingredient first.'; return; }
+  const s = await getSample();
+  if (!s){ msg.textContent = 'The AI is not available in this view. Open the page in Claude to use it.'; return; }
+  const btns = [$('cookBtn'), $('moreBtn')]; btns.forEach(b => b.disabled = true);
+  msg.textContent = 'Cooking up ideas...'; $('recLead').textContent = 'Cooking up ideas...';
+  const avoid = state.avoid.trim();
+  const prev = different && state.recipes.length ? ` Do NOT repeat these recipes: ${state.recipes.map(r => r.title).join(', ')}.` : '';
+  try {
+    const out = await s.json(
+      `You are a friendly home cook helping someone decide what to make for dinner.\n` +
+      `Ingredients they have: ${state.ingredients.map(i => i.name + (i.amount ? ` (${i.amount})` : '')).join(', ')}.\n` +
+      `Assume they also have basic pantry items: salt, pepper, cooking oil, water.\n` +
+      `Time available: ${state.time} minutes total.\n` +
+      (avoid ? `They must avoid: ${avoid}. Never include these.\n` : '') +
+      `Suggest 3 different, realistic recipes that use MOSTLY their ingredients and fit the time. Keep steps short and clear for a beginner (4 to 7 steps).${prev}\n` +
+      `Reply ONLY with JSON: {"recipes":[{"title":"","time":"25 min","servings":2,"why":"one short sentence","uses":["eggs"],"missing":["soy sauce"],"steps":["..."]}]}. "missing" lists only items they do not have; use [] if none.`,
+      { modelTier: 'default' });
+    const recs = (out?.recipes || []).filter(r => r && r.title && Array.isArray(r.steps)).slice(0,3);
+    if (!recs.length) throw { code: 'empty' };
+    state.recipes = recs; state.steps = {};
+    renderRecipes(); msg.textContent = '';
+    $('recSec').hidden = false; setStep(3);
+    $('recSec').scrollIntoView({ behavior: 'smooth' });
+  } catch(e){ aiError(e, msg); $('recLead').textContent = 'Something went wrong. Try again.'; }
+  finally { btns.forEach(b => b.disabled = false); }
+}
+$('cookBtn').addEventListener('click', () => makeRecipes(false));
+$('moreBtn').addEventListener('click', () => makeRecipes(true));
+$('restartBtn').addEventListener('click', () => {
+  state = { ingredients: [], time: 30, avoid: '', recipes: [], steps: {} }; photo = null;
+  $('ingSec').hidden = true; $('recSec').hidden = true; $('avoid').value = '';
+  $('drop').classList.remove('has');
+  $('dropInner').innerHTML = '<span class="big" style="display:inline-block;border-radius:999px;font-weight:700">Upload a fridge photo</span><small>Tap to choose a photo or drag one here. JPG or PNG.</small>';
+  $('file').value = ''; $('scanBtn').disabled = true; $('heroMsg').textContent = ''; setStep(1);
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+});
+
+function renderRecipes(){
+  $('recLead').textContent = `Each one uses mostly what you already have and fits in about ${state.time} minutes.`;
+  $('cards').innerHTML = state.recipes.map((r,n) => {
+    const miss = (r.missing || []);
+    return `<article class="card" data-n="${n}">
+      <h3>${esc(r.title)}</h3>
+      <div class="meta"><span>⏱ ${esc(r.time || state.time + ' min')}</span>${r.servings ? `<span>Serves ${esc(r.servings)}</span>` : ''}</div>
+      ${r.why ? `<p style="margin:0">${esc(r.why)}</p>` : ''}
+      <h4>Uses from your fridge</h4>
+      <p style="margin:0">${esc((r.uses || []).join(', ') || '—')}</p>
+      <div class="miss ${miss.length ? '' : 'none'}">${miss.length ? `<b>You're missing:</b> ${esc(miss.join(', '))}` : '<b>You have everything!</b>'}</div>
+      <div class="stepbox" aria-live="polite"></div>
+      <div class="ctl"><button class="alt" data-a="prev">Back</button><button data-a="next">Next step</button><button class="alt" data-a="copy">Copy</button></div>
+    </article>`;
+  }).join('');
+  state.recipes.forEach((_,n) => drawStep(n));
+}
+function drawStep(n){
+  const r = state.recipes[n], i = state.steps[n] || 0;
+  const card = $('cards').querySelector(`[data-n="${n}"]`);
+  const box = card.querySelector('.stepbox');
+  box.innerHTML = `<div class="n">Step ${i+1} of ${r.steps.length}</div><div>${esc(r.steps[i])}</div>`;
+  card.querySelector('[data-a=prev]').disabled = i === 0;
+  card.querySelector('[data-a=next]').textContent = i >= r.steps.length - 1 ? 'Done! 🎉' : 'Next step';
+}
+$('cards').addEventListener('click', async e => {
+  const b = e.target.closest('button'); if (!b) return;
+  const n = +b.closest('.card').dataset.n, r = state.recipes[n], i = state.steps[n] || 0;
+  if (b.dataset.a === 'next' && i < r.steps.length - 1) state.steps[n] = i + 1;
+  if (b.dataset.a === 'prev' && i > 0) state.steps[n] = i - 1;
+  if (b.dataset.a === 'copy'){
+    const txt = `${r.title} (${r.time || ''})\n\nIngredients: ${(r.uses||[]).join(', ')}\n${(r.missing||[]).length ? 'Need to buy: ' + r.missing.join(', ') + '\n' : ''}\n${r.steps.map((s,k)=>`${k+1}. ${s}`).join('\n')}`;
+    try { await navigator.clipboard.writeText(txt); b.textContent = 'Copied!'; } catch(_) { b.textContent = 'Copy failed'; }
+    setTimeout(() => b.textContent = 'Copy', 1500);
+    return;
+  }
+  drawStep(n);
+});
+
+/* keep progress across page reloads */
+const hot = window.claude?.hot;
+hot?.snapshot?.(() => state);
+const start = d => {
+  if (d && d.ingredients){
+    state = Object.assign(state, d);
+    $('avoid').value = state.avoid || '';
+    $('times').querySelectorAll('.chip').forEach(c => c.setAttribute('aria-pressed', +c.dataset.t === state.time));
+    if (state.ingredients.length){ renderTags(); $('ingSec').hidden = false; setStep(2); }
+    if (state.recipes.length){ renderRecipes(); $('recSec').hidden = false; setStep(3); }
+  }
+};
+hot?.ready ? hot.ready(start) : start(hot?.data ?? {});
+}
+</script>
+</body>
+</html>
