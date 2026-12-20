@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Fridge Chef</title>
-<meta name="claude:search" content="Fridge Chef turns a photo of your fridge into three recipes you can cook right now. Upload a photo or use the sample fridge, fix the ingredient list the AI finds, pick your time and foods to avoid, mark food that is about to go bad so recipes use it first, then cook step by step with each step read out loud. Calm cooking app look in shades of blue with flowing cursive handwriting text, phone-first, like a recipe finder or what-can-I-cook tool.">
+<meta name="claude:search" content="Fridge Chef turns a photo of your fridge into three recipes you can cook right now. Upload a photo or use the sample fridge, fix the ingredient list the AI finds, pick your time and foods to avoid, mark food that is about to go bad so recipes use it first, then cook step by step with each step read out loud. Also has a simple recipes section with easy everyday dishes. Calm cooking app look in shades of blue with flowing cursive handwriting text, phone-first, like a recipe finder or what-can-I-cook tool.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -168,6 +168,30 @@ section.band{padding-block:40px}
     <p class="lead" id="recLead">Each one uses mostly what you already have.</p>
     <div class="cards" id="cards"></div>
     <div class="row"><button class="again" id="moreBtn">Show 3 different recipes</button><button class="again" id="restartBtn" style="background:#fff;color:#12304f;border:2px solid #b7c9f5">Start over with a new photo</button></div>
+  </div>
+</section>
+
+<style>
+#simple{background:var(--card)}
+.srs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:16px;align-items:start}
+.sr{background:var(--bg);border:2px solid var(--line);border-radius:20px;padding:4px 18px}
+.sr[open]{border-color:var(--red)}
+.sr summary{cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;min-height:56px;list-style:none}
+.sr summary::-webkit-details-marker{display:none}
+.sr summary::after{content:"+";font-size:28px;color:var(--redd);font-weight:700}
+.sr[open] summary::after{content:"\2013"}
+.srt{font-size:26px;font-weight:700;flex:1}
+.srm{color:var(--soft);font-size:17px}
+.sr h4{margin:10px 0 4px;color:var(--redd)}
+.sr ul,.sr ol{margin:0 0 14px;padding-left:22px}
+.sr li{margin:3px 0}
+</style>
+<section class="band" id="simple">
+  <div class="wrap">
+    <h2>Simple recipes</h2>
+    <p class="lead">No photo needed. Easy favourites you can make with everyday ingredients. Tap a recipe to open it.</p>
+    <div class="srs"><details class="sr"><summary><span class="srt">Veggie fried rice</span><span class="srm">15 min · Serves 2</span></summary><h4>You need</h4><ul><li>2 cups cooked rice (day-old is best)</li><li>2 eggs</li><li>1 cup frozen peas and carrots</li><li>2 tbsp soy sauce</li><li>1 tbsp oil</li><li>1 green onion, sliced (optional)</li></ul><h4>Steps</h4><ol><li>Heat the oil in a big pan over medium-high heat.</li><li>Add the peas and carrots and cook for 2 minutes.</li><li>Push them to the side, crack in the eggs and scramble until fully cooked.</li><li>Add the rice and break up any clumps. Stir-fry for 3 to 4 minutes until hot.</li><li>Stir in the soy sauce, top with green onion and serve.</li></ol></details><details class="sr"><summary><span class="srt">Cheesy scrambled eggs on toast</span><span class="srm">10 min · Serves 1</span></summary><h4>You need</h4><ul><li>2 eggs</li><li>1 tbsp milk</li><li>2 tbsp grated cheese</li><li>1 tsp butter</li><li>1 or 2 slices of bread</li><li>Salt and pepper</li></ul><h4>Steps</h4><ol><li>Toast the bread.</li><li>Whisk the eggs, milk, salt and pepper in a bowl.</li><li>Melt the butter in a pan over low-medium heat and pour in the eggs.</li><li>Stir slowly until the eggs are set and no longer runny, then stir in the cheese.</li><li>Spoon onto the toast and eat right away.</li></ol></details><details class="sr"><summary><span class="srt">Tomato spinach pasta</span><span class="srm">20 min · Serves 2</span></summary><h4>You need</h4><ul><li>200 g pasta</li><li>1 can (400 g) chopped tomatoes</li><li>2 handfuls of spinach</li><li>1 clove garlic, chopped</li><li>1 tbsp olive oil</li><li>Grated cheese to serve</li></ul><h4>Steps</h4><ol><li>Boil the pasta in salted water following the packet time.</li><li>While it cooks, warm the oil in a pan and fry the garlic for 1 minute.</li><li>Add the tomatoes and simmer for 8 minutes.</li><li>Stir in the spinach until it wilts.</li><li>Drain the pasta, mix it into the sauce and top with cheese.</li></ol></details><details class="sr"><summary><span class="srt">Quick quesadilla</span><span class="srm">10 min · Serves 1</span></summary><h4>You need</h4><ul><li>2 tortillas</li><li>1/2 cup grated cheese</li><li>1/4 cup beans or cooked chicken</li><li>Salsa or sour cream to dip</li></ul><h4>Steps</h4><ol><li>Put one tortilla in a dry pan over medium heat.</li><li>Sprinkle on the cheese and the beans or chicken, then put the second tortilla on top.</li><li>Cook for 2 to 3 minutes until golden, then flip carefully with a spatula.</li><li>Cook 2 more minutes until the cheese melts and everything is hot.</li><li>Cut into triangles and serve with salsa.</li></ol></details><details class="sr"><summary><span class="srt">Banana oat pancakes</span><span class="srm">15 min · Serves 2</span></summary><h4>You need</h4><ul><li>1 ripe banana</li><li>2 eggs</li><li>1/2 cup oats</li><li>A pinch of cinnamon</li><li>Butter or oil for the pan</li></ul><h4>Steps</h4><ol><li>Mash the banana in a bowl.</li><li>Mix in the eggs, oats and cinnamon.</li><li>Heat a little butter in a pan over medium heat.</li><li>Pour in small spoonfuls of batter and cook for 2 minutes, until bubbles form.</li><li>Flip and cook 1 to 2 more minutes until cooked through.</li></ol></details><details class="sr"><summary><span class="srt">Yogurt parfait</span><span class="srm">5 min · Serves 1</span></summary><h4>You need</h4><ul><li>1 cup yogurt</li><li>1/2 cup berries or chopped fruit</li><li>1/4 cup granola</li><li>1 tsp honey (optional)</li></ul><h4>Steps</h4><ol><li>Spoon half the yogurt into a glass or bowl.</li><li>Add half the fruit and half the granola.</li><li>Repeat the layers.</li><li>Drizzle with honey and enjoy.</li></ol></details></div>
+    <p class="lead" style="margin-top:18px;font-size:17px">Always cook eggs until set and heat leftovers like chicken until steaming hot. Ask an adult before using the stove if you're new to cooking.</p>
   </div>
 </section>
 
