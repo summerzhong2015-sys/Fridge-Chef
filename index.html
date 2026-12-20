@@ -518,7 +518,8 @@ footer{padding-top:8px}
 
 <style>
 /* a few soft shapes floating behind the boxes, drifting and changing colour */
-.floaties{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+body{position:relative}
+.floaties{position:absolute;inset:0;z-index:0;pointer-events:none;overflow:hidden}
 .wrap{position:relative;z-index:1}
 .fl{position:absolute;opacity:.55;animation:fldrift var(--d) ease-in-out infinite alternate,flcolor 18s linear infinite;animation-delay:var(--dl),var(--dl2)}
 .fl svg{display:block;width:100%;height:100%;fill:currentColor;animation:flspin calc(var(--d)*1.5) linear infinite}
@@ -1787,14 +1788,15 @@ hot?.ready ? hot.ready(start) : start(hot?.data ?? {});
     heart:'<svg viewBox="0 0 24 22"><path d="M12 21S1 14 1 6.8A5.6 5.6 0 0 1 12 4a5.6 5.6 0 0 1 11 2.8C23 14 12 21 12 21z"/></svg>',
     blob:'<svg viewBox="0 0 20 20"><path d="M10 1c5 0 9 3 9 8.5S15 19 9.5 19 1 15.5 1 10 5 1 10 1z"/></svg>'
   };
-  const kinds = ['circle','star','heart','square','blob','circle','star','heart','circle','blob','square','circle'];
+  const base = ['circle','star','heart','square','blob'];
+  const kinds = Array.from({length: 26}, (_, i) => base[i % base.length]);
   const box = document.getElementById('floaties'); if (!box) return;
   const r = (a, b) => a + Math.random() * (b - a);
   kinds.forEach((k, i) => {
     const el = document.createElement('div'); el.className = 'fl'; el.innerHTML = shapes[k];
     const size = Math.round(r(16, 64));
-    const mv = () => Math.round(r(-180, 180)) + 'px';
-    Object.assign(el.style, { width: size + 'px', height: size + 'px', left: r(2, 94) + '%', top: r(4, 92) + '%' });
+    const mv = () => Math.round(r(-120, 120)) + 'px';
+    Object.assign(el.style, { width: size + 'px', height: size + 'px', left: r(2, 94) + '%', top: ((i + r(0.1, 0.9)) / kinds.length * 100) + '%' });
     el.style.setProperty('--d', Math.round(r(22, 40)) + 's');
     el.style.setProperty('--dl', -Math.round(r(0, 30)) + 's');
     el.style.setProperty('--dl2', -Math.round(r(0, 18)) + 's');
