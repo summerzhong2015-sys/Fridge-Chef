@@ -92,7 +92,7 @@ header{background:var(--hd);color:var(--hdink)}
         <small>Tap to choose a saved photo or drag one here. On a phone you can also take one with the camera.</small>
       </div>
       <div class="scan"></div>
-      <input type="file" id="file" accept="image/*" hidden>
+      <input type="file" id="file" accept="image/*,.heic,.heif" hidden>
     </label>
   </div>
 </header>
@@ -499,6 +499,10 @@ footer{padding-top:8px}
 .cardmore{background:#FFF3C4;color:#2D2340;font-size:15px!important;min-height:40px;padding:6px 14px;border:2px solid #F5DC85}
 .card.compact .cardmore{background:#C2456A;color:#fff;border-color:#C2456A}
 </style>
+<style>
+.photoerr{background:#FFE8EE;color:#8A2848;border-radius:16px;padding:14px 16px;margin:0 0 14px;font-size:15px;line-height:1.4;text-align:left;max-width:30em}
+.photoerr b{display:block;font-size:17px;margin-bottom:4px}
+</style>
 <script>
 {
 const $ = id => document.getElementById(id);
@@ -656,12 +660,38 @@ function showPhoto(blob){
   $('scanBtn').disabled = false; $('analyzeBtn').disabled = false;
   $('heroMsg').textContent = 'Nice photo! Tap "What can I make?" for recipes right away, or "Find my ingredients" to check the list first.';
 }
-async function useFile(f){
-  if (!f || !f.type.startsWith('image/')){ $('heroMsg').textContent = 'That file is not a photo. Try a JPG or PNG.'; return; }
-  try { showPhoto(await shrink(URL.createObjectURL(f))); } catch(e){ $('heroMsg').textContent = 'Could not open that photo. Try another one.'; }
+function photoError(msg){
+  $('heroMsg').textContent = msg;
+  const d = $('dropInner');
+  if (!photo){ d.innerHTML = `<p class="photoerr"><b>That photo didn't load</b>${esc(msg)}</p><span class="big" style="display:inline-block;border-radius:999px;font-weight:700">Try another photo</span>`; }
 }
-$('file').addEventListener('change', e => useFile(e.target.files[0]));
-$('cam').addEventListener('change', e => useFile(e.target.files[0]));
+async function useFile(f){
+  if (!f) return;
+  const name = (f.name || '').toLowerCase();
+  const heic = /heic|heif/.test(f.type) || /\.(heic|heif)$/.test(name);
+  if (f.type && !f.type.startsWith('image/')){ photoError('That file is not a photo. Choose a JPG or PNG picture.'); return; }
+  if (!photo) $('dropInner').innerHTML = '<p class="photoerr" style="background:#FFFFFF;color:#2D2340"><b>Loading your photo…</b></p>';
+  const url = URL.createObjectURL(f);
+  try { showPhoto(await shrink(url)); }
+  catch(e){
+    // some browsers can't draw this format; try the browser's other decoder
+    try {
+      const bmp = await createImageBitmap(f);
+      const k = Math.min(1, 1024 / Math.max(bmp.width, bmp.height)), c = document.createElement('canvas');
+      c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k);
+      c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height);
+      const b = await new Promise((res, rej) => c.toBlob(x => x ? res(x) : rej(), 'image/jpeg', 0.85));
+      showPhoto(b);
+    } catch(_){
+      photoError(heic
+        ? 'This is an iPhone HEIC photo, which this browser can’t open. Try it in Safari, or on your iPhone go to Settings › Camera › Formats › Most Compatible and take the photo again. A screenshot of the photo also works.'
+        : 'This photo couldn’t be opened. Try a JPG or PNG, or take a new picture.');
+    }
+  } finally { URL.revokeObjectURL(url); }
+}
+/* reset the picker after each photo so choosing the same photo again still works */
+$('file').addEventListener('change', e => { const f = e.target.files[0]; e.target.value = ''; useFile(f); });
+$('cam').addEventListener('change', e => { const f = e.target.files[0]; e.target.value = ''; useFile(f); });
 $('camBtn').addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' '){ e.preventDefault(); $('cam').click(); } });
 const drop = $('drop');
 drop.addEventListener('dragover', e => { e.preventDefault(); drop.classList.add('over'); });
