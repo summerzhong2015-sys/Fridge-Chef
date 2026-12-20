@@ -6,12 +6,12 @@
 <title>Fridge Chef</title>
 <meta name="claude:search" content="Fridge Chef turns a photo of your fridge into three recipes you can cook right now. Upload a photo or use the sample fridge, fix the ingredient list the AI finds, pick your time and foods to avoid, mark food that is about to go bad so recipes use it first, then cook step by step with each step read out loud. Also has a simple recipes split into Breakfast, Lunch and dinner, and Desserts sections, all under an hour, that scale to how many people are eating, and can ask the AI for any recipe or search a free online recipe database. Includes cooking timers, favourites, diet filters, difficulty labels, voice control, kids mode, sharing and a food-saved counter. Bright cooking app in light peach, pink, mint, lemon, lavender and sky colours with flowing cursive text, phone-first, like a recipe finder or what-can-I-cook tool.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@600;700&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;--sun:#fff6cc;--hd:#ffe1d6;--b1:#ffc8dd;--b2:#c9f2dd;--b3:#dcd4fb;--rec:#fff6cc;--deep:#c2456a;--deep2:#a8365a;--red:#ff9fb9;--redd:light-dark(#c2456a,#ff9fc0);--line:light-dark(#f1dfe6,#4a3040);--card:light-dark(#f7f2ff,#221a2a);--bg:light-dark(#ffffff,#17121c);--ink:light-dark(#2d2340,#f4eefc);--soft:light-dark(#6b6280,#c3b9d6);--hdink:#2d2340;--sky:light-dark(#e6f4ff,#121c26);--minty:light-dark(#effbf4,#14241c)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:500 19px/1.5 'Dancing Script',cursive;overflow-x:clip}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.6 'Nunito',system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3{line-height:1.05;margin:0}
 button,input{font:inherit}
 button{cursor:pointer;min-height:44px;border-radius:999px;border:0;padding:10px 20px;font-weight:700}
@@ -25,13 +25,14 @@ button{cursor:pointer;min-height:44px;border-radius:999px;border:0;padding:10px 
 <style>
 header{background:var(--hd);color:var(--hdink)}
 .top{display:flex;align-items:center;justify-content:space-between;padding-block:16px;gap:12px}
-.logo{font-weight:700;font-size:30px;display:flex;align-items:center;gap:10px}
+.logo{font-family:'Dancing Script',cursive;font-weight:700;font-size:34px;display:flex;align-items:center;gap:10px}
 .logo svg{flex:none}
+.topr{display:flex;align-items:center;gap:12px;flex-wrap:wrap;justify-content:flex-end}
 .steps{display:flex;gap:6px;flex-wrap:wrap;font-size:17px}
-.steps span{background:rgba(255,255,255,.6);padding:4px 12px;border-radius:999px}
-.steps span.on{background:var(--b2);color:var(--hdink);font-weight:700}
-.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:32px;align-items:center;padding-block:28px 40px}
-.hero h1{font-size:clamp(40px,7vw,62px);font-weight:700}
+.steps a{color:inherit;text-decoration:none;background:rgba(255,255,255,.6);padding:4px 12px;border-radius:999px}
+.steps a.on{background:var(--b2);color:var(--hdink);font-weight:700}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:32px;align-items:center;padding-block:28px 64px}
+.hero h1{font-size:clamp(36px,5vw,54px);font-weight:900;letter-spacing:-.5px}
 .hero p{font-size:17px;max-width:34em;opacity:.95}
 .drop{background:#fff;color:var(--hdink);border-radius:28px;min-height:340px;display:grid;place-items:center;text-align:center;padding:20px;border:4px dashed var(--red);position:relative;overflow:hidden}
 .drop.has{border-style:solid;padding:0}
@@ -55,11 +56,12 @@ header{background:var(--hd);color:var(--hdink)}
 <header>
   <div class="wrap top">
     <div class="logo"><svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><rect x="7" y="2" width="20" height="30" rx="4" fill="#fff"/><line x1="7" y1="13" x2="27" y2="13" style="stroke:var(--deep)" stroke-width="2"/><rect x="10" y="6" width="2.5" height="4" rx="1" style="fill:var(--deep)"/><rect x="10" y="17" width="2.5" height="6" rx="1" style="fill:var(--deep)"/></svg>Fridge Chef</div>
-    <button type="button" id="kidsBtn" class="kidsb" aria-pressed="false">Kids mode</button>
-    <div class="steps" aria-label="Progress"><span id="s1" class="on">1 Photo</span><span id="s2">2 Ingredients</span><span id="s3">3 Recipes</span></div>
+    <div class="topr"><button type="button" id="kidsBtn" class="kidsb" aria-pressed="false">Kids mode</button>
+    <nav class="steps" aria-label="Sections"><a href="#scan" id="s1" class="on">1 Scan</a><a href="#ingSec" id="s2">2 Ingredients</a><a href="#recSec" id="s3">3 Recipes</a><a href="#simple" id="s4">4 Recipe book</a></nav></div>
   </div>
   <div class="wrap hero">
     <div>
+      <div class="kicker" id="scan"><span class="num">1</span>Scan your fridge</div>
       <h1>Snap your fridge.<br>Cook in minutes.</h1>
       <p>Take one photo of what's inside. Fridge Chef spots your ingredients and suggests three recipes you can make right now, with no typing and no extra shopping trip.</p>
       <div class="row">
@@ -88,8 +90,14 @@ header{background:var(--hd);color:var(--hdink)}
 section.band{padding-block:40px}
 #ingSec{background:var(--minty)}
 #simple{background:var(--card)}
-.band h2{font-size:clamp(34px,5vw,48px);font-weight:700;margin-bottom:8px}
-.lead{color:var(--soft);margin:0 0 20px}
+.band h2{font-size:clamp(32px,5vw,50px);font-weight:900;letter-spacing:-.5px;margin:0}
+section.band{border-radius:36px 36px 0 0;margin-top:-30px;position:relative;padding-top:52px;box-shadow:0 -8px 24px rgba(60,30,60,.06)}
+.sechead{display:flex;align-items:center;gap:16px;margin-bottom:8px;padding-bottom:14px;border-bottom:3px dashed var(--line)}
+.num{flex:none;width:56px;height:56px;border-radius:50%;display:grid;place-items:center;font-weight:900;font-size:26px;background:var(--deep);color:#fff}
+.tagline{font-family:'Dancing Script',cursive;font-size:26px;font-weight:700;color:var(--redd);margin:0 0 2px;line-height:1.1}
+.kicker{display:inline-flex;align-items:center;gap:10px;font-weight:800;font-size:15px;text-transform:none;background:rgba(255,255,255,.7);padding:6px 14px 6px 6px;border-radius:999px;margin-bottom:14px}
+.kicker .num{width:30px;height:30px;font-size:16px}
+.lead{color:var(--soft);margin:12px 0 20px;font-size:18px}
 .grid2{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:28px}
 .tags{display:flex;flex-wrap:wrap;gap:10px}
 .tagw{display:inline-flex;align-items:stretch;border:2px solid var(--line);border-radius:999px;background:var(--card);overflow:hidden}
@@ -118,7 +126,7 @@ section.band{padding-block:40px}
 <section class="band" id="ingSec" hidden>
   <div class="wrap grid2">
     <div>
-      <h2>Here's what I found</h2>
+      <div class="sechead"><span class="num">2</span><div><p class="tagline">here's what I found</p><h2>Your ingredients</h2></div></div>
       <p class="lead">Tap an item that's about to go bad to mark it <b>use soon</b>, and recipes will use it first. Tap × to remove anything wrong, and add what the photo missed.</p>
       <div class="tags" id="tags"></div>
       <p id="soonNote" aria-live="polite"></p>
@@ -152,7 +160,7 @@ section.band{padding-block:40px}
 #recSec .lead{color:var(--hdink)}
 .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:20px}
 .card{background:#fff;border-radius:24px;padding:22px;display:flex;flex-direction:column;gap:12px;box-shadow:0 6px 0 rgba(70,120,180,.18)}
-.card h3{font-size:28px;font-weight:700}
+.card h3{font-family:'Dancing Script',cursive;font-size:32px;font-weight:700}
 .meta{display:flex;gap:8px;flex-wrap:wrap;font-size:17px}
 .meta span{background:var(--rec);padding:3px 10px;border-radius:999px}
 .card h4{margin:4px 0 0;font-size:18px}
@@ -171,7 +179,7 @@ section.band{padding-block:40px}
 </style>
 <section class="band" id="recSec" hidden>
   <div class="wrap">
-    <h2>Dinner ideas from your fridge</h2>
+    <div class="sechead"><span class="num">3</span><div><p class="tagline">made from what you have</p><h2>Your recipes</h2></div></div>
     <p class="lead" id="recLead">Each one uses mostly what you already have.</p>
     <div class="cards" id="cards"></div>
     <div class="row"><button class="again" id="moreBtn">Show 3 different recipes</button><button class="again" id="restartBtn" style="background:#fff;color:var(--hdink);border:2px solid var(--b3)">Start over with a new photo</button></div>
@@ -187,7 +195,7 @@ section.band{padding-block:40px}
 .sr summary::-webkit-details-marker{display:none}
 .sr summary::after{content:"+";font-size:28px;color:var(--redd);font-weight:700}
 .sr[open] summary::after{content:"\2013"}
-.srt{font-size:26px;font-weight:700;flex:1}
+.srt{font-family:'Dancing Script',cursive;font-size:28px;font-weight:700;flex:1}
 .srm{color:var(--soft);font-size:17px}
 .sr h4{margin:10px 0 4px;color:var(--redd)}
 .sr ul,.sr ol{margin:0 0 14px;padding-left:22px}
@@ -249,8 +257,8 @@ figure.food .ph{height:160px;border-radius:16px;background:var(--rec);display:gr
 </style>
 <section class="band" id="simple">
   <div class="wrap">
-    <h2>Simple recipes</h2>
-    <p class="lead">No photo needed. Pick a section, then tap a recipe to open it. Every recipe takes under an hour.</p>
+    <div class="sechead"><span class="num">4</span><div><p class="tagline">no photo needed</p><h2>Recipe book</h2></div></div>
+    <p class="lead">Pick a section, then tap a recipe to open it. Every recipe takes under an hour.</p>
     <div class="cats" role="tablist" aria-label="Recipe sections">
       <button type="button" role="tab" data-cat="Breakfast" aria-selected="true">Breakfast <span></span></button>
       <button type="button" role="tab" data-cat="Lunch & dinner" aria-selected="false">Lunch &amp; dinner <span></span></button>
@@ -1348,6 +1356,12 @@ $('onlineBtn').addEventListener('click', () => {
   fetchOnline('/api/recipes?q=' + encodeURIComponent(q), $('srchMsg'), $('onlineBtn'), `Searching online for "${q}"...`);
 });
 $('randomBtn').addEventListener('click', () => fetchOnline('/api/recipes?random=1', $('srchMsg'), $('randomBtn'), 'Finding a surprise recipe...'));
+
+/* section links in the header */
+document.querySelectorAll('.steps a').forEach(a => a.addEventListener('click', e => {
+  const t = document.querySelector(a.getAttribute('href'));
+  if (t && t.closest('section')?.hidden){ e.preventDefault(); toast(a.id === 's3' ? 'Get recipes from your ingredients first' : 'Scan a photo or tap "Type my ingredients instead" first'); }
+}));
 
 /* keep progress across page reloads */
 const hot = window.claude?.hot;
