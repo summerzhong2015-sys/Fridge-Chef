@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Fridge Chef</title>
-<meta name="claude:search" content="Fridge Chef turns a photo of your fridge into three recipes you can cook right now. Upload a photo or use the sample fridge, fix the ingredient list the AI finds, pick your time and foods to avoid, mark food that is about to go bad so recipes use it first, then cook step by step with each step read out loud. Also has a simple recipes section with easy everyday dishes. Calm cooking app look in shades of blue with flowing cursive handwriting text, phone-first, like a recipe finder or what-can-I-cook tool.">
+<meta name="claude:search" content="Fridge Chef turns a photo of your fridge into three recipes you can cook right now. Upload a photo or use the sample fridge, fix the ingredient list the AI finds, pick your time and foods to avoid, mark food that is about to go bad so recipes use it first, then cook step by step with each step read out loud. Also has a searchable simple recipes section with easy everyday dishes, and can ask the AI for any recipe. Calm cooking app look in shades of blue with flowing cursive handwriting text, phone-first, like a recipe finder or what-can-I-cook tool.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -185,12 +185,26 @@ section.band{padding-block:40px}
 .sr h4{margin:10px 0 4px;color:var(--redd)}
 .sr ul,.sr ol{margin:0 0 14px;padding-left:22px}
 .sr li{margin:3px 0}
+.srch{display:flex;gap:8px;margin-bottom:8px}
+.srch input{flex:1;font-size:19px;padding:12px 16px;border-radius:14px;border:2px solid var(--line);background:var(--bg);color:var(--ink);min-height:48px}
+.srch button,.askai{background:#1f5fa8;color:#fff}
+#srchMsg{color:var(--soft);min-height:1.5em;margin:4px 0 10px}
+#aiFind{margin-bottom:16px}
+.sr.ai{border-color:#6fb6dc}
+.aitag{font-size:15px;background:#d4ecf9;color:#12507a;padding:2px 10px;border-radius:999px}
 </style>
 <section class="band" id="simple">
   <div class="wrap">
     <h2>Simple recipes</h2>
     <p class="lead">No photo needed. Easy favourites you can make with everyday ingredients. Tap a recipe to open it.</p>
-    <div class="srs"><details class="sr"><summary><span class="srt">Veggie fried rice</span><span class="srm">15 min · Serves 2</span></summary><h4>You need</h4><ul><li>2 cups cooked rice (day-old is best)</li><li>2 eggs</li><li>1 cup frozen peas and carrots</li><li>2 tbsp soy sauce</li><li>1 tbsp oil</li><li>1 green onion, sliced (optional)</li></ul><h4>Steps</h4><ol><li>Heat the oil in a big pan over medium-high heat.</li><li>Add the peas and carrots and cook for 2 minutes.</li><li>Push them to the side, crack in the eggs and scramble until fully cooked.</li><li>Add the rice and break up any clumps. Stir-fry for 3 to 4 minutes until hot.</li><li>Stir in the soy sauce, top with green onion and serve.</li></ol></details><details class="sr"><summary><span class="srt">Cheesy scrambled eggs on toast</span><span class="srm">10 min · Serves 1</span></summary><h4>You need</h4><ul><li>2 eggs</li><li>1 tbsp milk</li><li>2 tbsp grated cheese</li><li>1 tsp butter</li><li>1 or 2 slices of bread</li><li>Salt and pepper</li></ul><h4>Steps</h4><ol><li>Toast the bread.</li><li>Whisk the eggs, milk, salt and pepper in a bowl.</li><li>Melt the butter in a pan over low-medium heat and pour in the eggs.</li><li>Stir slowly until the eggs are set and no longer runny, then stir in the cheese.</li><li>Spoon onto the toast and eat right away.</li></ol></details><details class="sr"><summary><span class="srt">Tomato spinach pasta</span><span class="srm">20 min · Serves 2</span></summary><h4>You need</h4><ul><li>200 g pasta</li><li>1 can (400 g) chopped tomatoes</li><li>2 handfuls of spinach</li><li>1 clove garlic, chopped</li><li>1 tbsp olive oil</li><li>Grated cheese to serve</li></ul><h4>Steps</h4><ol><li>Boil the pasta in salted water following the packet time.</li><li>While it cooks, warm the oil in a pan and fry the garlic for 1 minute.</li><li>Add the tomatoes and simmer for 8 minutes.</li><li>Stir in the spinach until it wilts.</li><li>Drain the pasta, mix it into the sauce and top with cheese.</li></ol></details><details class="sr"><summary><span class="srt">Quick quesadilla</span><span class="srm">10 min · Serves 1</span></summary><h4>You need</h4><ul><li>2 tortillas</li><li>1/2 cup grated cheese</li><li>1/4 cup beans or cooked chicken</li><li>Salsa or sour cream to dip</li></ul><h4>Steps</h4><ol><li>Put one tortilla in a dry pan over medium heat.</li><li>Sprinkle on the cheese and the beans or chicken, then put the second tortilla on top.</li><li>Cook for 2 to 3 minutes until golden, then flip carefully with a spatula.</li><li>Cook 2 more minutes until the cheese melts and everything is hot.</li><li>Cut into triangles and serve with salsa.</li></ol></details><details class="sr"><summary><span class="srt">Banana oat pancakes</span><span class="srm">15 min · Serves 2</span></summary><h4>You need</h4><ul><li>1 ripe banana</li><li>2 eggs</li><li>1/2 cup oats</li><li>A pinch of cinnamon</li><li>Butter or oil for the pan</li></ul><h4>Steps</h4><ol><li>Mash the banana in a bowl.</li><li>Mix in the eggs, oats and cinnamon.</li><li>Heat a little butter in a pan over medium heat.</li><li>Pour in small spoonfuls of batter and cook for 2 minutes, until bubbles form.</li><li>Flip and cook 1 to 2 more minutes until cooked through.</li></ol></details><details class="sr"><summary><span class="srt">Yogurt parfait</span><span class="srm">5 min · Serves 1</span></summary><h4>You need</h4><ul><li>1 cup yogurt</li><li>1/2 cup berries or chopped fruit</li><li>1/4 cup granola</li><li>1 tsp honey (optional)</li></ul><h4>Steps</h4><ol><li>Spoon half the yogurt into a glass or bowl.</li><li>Add half the fruit and half the granola.</li><li>Repeat the layers.</li><li>Drizzle with honey and enjoy.</li></ol></details></div>
+    <form class="srch" id="srchForm" role="search">
+      <label for="srchIn" style="position:absolute;left:-9999px">Search recipes</label>
+      <input id="srchIn" type="search" placeholder="Search recipes or ingredients, like eggs or pasta" autocomplete="off">
+      <button type="submit">Search</button>
+    </form>
+    <p id="srchMsg" role="status" aria-live="polite"></p>
+    <div id="aiFind" hidden><button id="aiFindBtn" class="askai"></button></div>
+    <div class="srs" id="srs"><details class="sr"><summary><span class="srt">Veggie fried rice</span><span class="srm">15 min · Serves 2</span></summary><h4>You need</h4><ul><li>2 cups cooked rice (day-old is best)</li><li>2 eggs</li><li>1 cup frozen peas and carrots</li><li>2 tbsp soy sauce</li><li>1 tbsp oil</li><li>1 green onion, sliced (optional)</li></ul><h4>Steps</h4><ol><li>Heat the oil in a big pan over medium-high heat.</li><li>Add the peas and carrots and cook for 2 minutes.</li><li>Push them to the side, crack in the eggs and scramble until fully cooked.</li><li>Add the rice and break up any clumps. Stir-fry for 3 to 4 minutes until hot.</li><li>Stir in the soy sauce, top with green onion and serve.</li></ol></details><details class="sr"><summary><span class="srt">Cheesy scrambled eggs on toast</span><span class="srm">10 min · Serves 1</span></summary><h4>You need</h4><ul><li>2 eggs</li><li>1 tbsp milk</li><li>2 tbsp grated cheese</li><li>1 tsp butter</li><li>1 or 2 slices of bread</li><li>Salt and pepper</li></ul><h4>Steps</h4><ol><li>Toast the bread.</li><li>Whisk the eggs, milk, salt and pepper in a bowl.</li><li>Melt the butter in a pan over low-medium heat and pour in the eggs.</li><li>Stir slowly until the eggs are set and no longer runny, then stir in the cheese.</li><li>Spoon onto the toast and eat right away.</li></ol></details><details class="sr"><summary><span class="srt">Tomato spinach pasta</span><span class="srm">20 min · Serves 2</span></summary><h4>You need</h4><ul><li>200 g pasta</li><li>1 can (400 g) chopped tomatoes</li><li>2 handfuls of spinach</li><li>1 clove garlic, chopped</li><li>1 tbsp olive oil</li><li>Grated cheese to serve</li></ul><h4>Steps</h4><ol><li>Boil the pasta in salted water following the packet time.</li><li>While it cooks, warm the oil in a pan and fry the garlic for 1 minute.</li><li>Add the tomatoes and simmer for 8 minutes.</li><li>Stir in the spinach until it wilts.</li><li>Drain the pasta, mix it into the sauce and top with cheese.</li></ol></details><details class="sr"><summary><span class="srt">Quick quesadilla</span><span class="srm">10 min · Serves 1</span></summary><h4>You need</h4><ul><li>2 tortillas</li><li>1/2 cup grated cheese</li><li>1/4 cup beans or cooked chicken</li><li>Salsa or sour cream to dip</li></ul><h4>Steps</h4><ol><li>Put one tortilla in a dry pan over medium heat.</li><li>Sprinkle on the cheese and the beans or chicken, then put the second tortilla on top.</li><li>Cook for 2 to 3 minutes until golden, then flip carefully with a spatula.</li><li>Cook 2 more minutes until the cheese melts and everything is hot.</li><li>Cut into triangles and serve with salsa.</li></ol></details><details class="sr"><summary><span class="srt">Banana oat pancakes</span><span class="srm">15 min · Serves 2</span></summary><h4>You need</h4><ul><li>1 ripe banana</li><li>2 eggs</li><li>1/2 cup oats</li><li>A pinch of cinnamon</li><li>Butter or oil for the pan</li></ul><h4>Steps</h4><ol><li>Mash the banana in a bowl.</li><li>Mix in the eggs, oats and cinnamon.</li><li>Heat a little butter in a pan over medium heat.</li><li>Pour in small spoonfuls of batter and cook for 2 minutes, until bubbles form.</li><li>Flip and cook 1 to 2 more minutes until cooked through.</li></ol></details><details class="sr"><summary><span class="srt">Yogurt parfait</span><span class="srm">5 min · Serves 1</span></summary><h4>You need</h4><ul><li>1 cup yogurt</li><li>1/2 cup berries or chopped fruit</li><li>1/4 cup granola</li><li>1 tsp honey (optional)</li></ul><h4>Steps</h4><ol><li>Spoon half the yogurt into a glass or bowl.</li><li>Add half the fruit and half the granola.</li><li>Repeat the layers.</li><li>Drizzle with honey and enjoy.</li></ol></details></div>
     <p class="lead" style="margin-top:18px;font-size:17px">Always cook eggs until set and heat leftovers like chicken until steaming hot. Ask an adult before using the stove if you're new to cooking.</p>
   </div>
 </section>
@@ -492,6 +506,54 @@ $('cards').addEventListener('click', async e => {
   const reading = tts && (speakingCard === n || pendingCard === n);
   drawStep(n);
   if (reading && state.steps[n] !== i) speakStep(n); // keep reading hands-free as you move steps
+});
+
+/* search simple recipes */
+function filterRecipes(){
+  const q = $('srchIn').value.trim().toLowerCase();
+  const cards = [...$('srs').querySelectorAll('.sr')];
+  let shown = 0;
+  cards.forEach(c => {
+    const hit = !q || c.textContent.toLowerCase().includes(q);
+    c.hidden = !hit; if (hit) shown++;
+    if (q && hit && !c.classList.contains('ai')) c.open = false;
+  });
+  if (!q){ $('srchMsg').textContent = ''; $('aiFind').hidden = true; return; }
+  $('srchMsg').textContent = shown ? `${shown} recipe${shown > 1 ? 's' : ''} match "${$('srchIn').value.trim()}".` : `No simple recipes match "${$('srchIn').value.trim()}".`;
+  $('aiFindBtn').textContent = `Ask the AI for a "${$('srchIn').value.trim()}" recipe`;
+  $('aiFind').hidden = false;
+}
+$('srchIn').addEventListener('input', filterRecipes);
+$('srchForm').addEventListener('submit', e => { e.preventDefault(); filterRecipes(); });
+$('aiFindBtn').addEventListener('click', async () => {
+  const q = $('srchIn').value.trim(); if (!q) return;
+  const msg = $('srchMsg'), btn = $('aiFindBtn');
+  const s = await getSample();
+  if (!s){ msg.textContent = 'The AI is not available in this view. Open the page on claude.ai to use it.'; return; }
+  btn.disabled = true; msg.textContent = `Finding a simple "${q}" recipe...`;
+  try {
+    const r = await s.json(
+      `Give one simple, beginner-friendly home recipe for: ${q}. Use common ingredients and 4 to 7 short steps. Include any food safety step that matters (like cooking meat or eggs through). ` +
+      `Reply ONLY with JSON: {"title":"","time":"15 min","servings":"Serves 2","ingredients":["2 eggs"],"steps":["..."]}`,
+      { modelTier: 'default' });
+    if (!r || !r.title || !Array.isArray(r.steps)) throw { code: 'invalid_json' };
+    const d = document.createElement('details'); d.className = 'sr ai'; d.open = true;
+    const sum = document.createElement('summary');
+    const t = document.createElement('span'); t.className = 'srt'; t.textContent = r.title;
+    const m = document.createElement('span'); m.className = 'srm'; m.textContent = [r.time, r.servings].filter(Boolean).join(' · ');
+    const tag = document.createElement('span'); tag.className = 'aitag'; tag.textContent = 'AI recipe';
+    sum.append(t, tag, m); d.append(sum);
+    const h1 = document.createElement('h4'); h1.textContent = 'You need'; const ul = document.createElement('ul');
+    (r.ingredients || []).forEach(x => { const li = document.createElement('li'); li.textContent = String(x); ul.append(li); });
+    const h2 = document.createElement('h4'); h2.textContent = 'Steps'; const ol = document.createElement('ol');
+    r.steps.forEach(x => { const li = document.createElement('li'); li.textContent = String(x); ol.append(li); });
+    d.append(h1, ul, h2, ol);
+    $('srs').prepend(d);
+    msg.textContent = `Here's an AI recipe for "${q}". It's added at the top of the list.`;
+    $('aiFind').hidden = true;
+    d.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  } catch(e){ aiError(e, msg); }
+  finally { btn.disabled = false; }
 });
 
 /* keep progress across page reloads */
