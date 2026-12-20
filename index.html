@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Fridge Chef</title>
-<meta name="claude:search" content="Fridge Chef turns a photo of your fridge into three recipes you can cook right now. Upload a photo or use the sample fridge, fix the ingredient list the AI finds, pick your time and foods to avoid, mark food that is about to go bad so recipes use it first, then cook step by step with each step read out loud. Also has a simple recipes split into Breakfast, Lunch and dinner, and Desserts sections, all under an hour, that scale to how many people are eating, and can ask the AI for any recipe or search a free online recipe database. Includes a daily fun facts button with fridge tips, cooking timers, favourites, diet filters, difficulty labels, voice control, kids mode, sharing and a food-saved counter. Bright cooking app in light peach, pink, mint, lemon, lavender and sky colours with flowing cursive text, phone-first, like a recipe finder or what-can-I-cook tool.">
+<meta name="claude:search" content="Fridge Chef turns a photo of your fridge into three recipes you can cook right now. Upload a photo or use the sample fridge, fix the ingredient list the AI finds, pick your time and foods to avoid, mark food that is about to go bad so recipes use it first, then cook step by step with each step read out loud. Also has a simple recipes split into Breakfast, Lunch and dinner, and Desserts sections, all under an hour, that scale to how many people are eating, and can ask the AI for any recipe or search a free online recipe database. Includes a daily fun facts button with fridge tips, cooking timers, favourites, diet filters, difficulty labels, kids mode, sharing and a food-saved counter. Bright cooking app in light peach, pink, mint, lemon, lavender and sky colours with flowing cursive text, phone-first, like a recipe finder or what-can-I-cook tool.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@600;700&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
 <style>
@@ -302,9 +302,6 @@ figure.food .ph{height:160px;border-radius:16px;background:var(--rec);display:gr
 .timer button{background:#fff;color:#222;min-height:40px}
 .timer.ring{background:#d1342f;animation:pulse 1s infinite}
 @keyframes pulse{50%{transform:scale(1.04)}}
-.micb{position:fixed;right:12px;bottom:12px;z-index:20;background:var(--deep);color:#fff;box-shadow:0 6px 20px rgba(0,0,0,.25);font-size:20px;padding:12px 22px}
-.micb[aria-pressed=true]{background:#d1342f}
-.heard{position:fixed;right:12px;bottom:74px;z-index:20;background:var(--bg);color:var(--ink);border:2px solid var(--line);border-radius:16px;padding:8px 14px;max-width:min(80vw,340px);box-shadow:0 6px 20px rgba(0,0,0,.15)}
 .toast{position:fixed;left:50%;transform:translateX(-50%);top:14px;z-index:30;background:var(--hdink);color:#fff;border-radius:999px;padding:10px 20px;box-shadow:0 6px 20px rgba(0,0,0,.25);max-width:90vw;text-align:center}
 .cel{position:fixed;inset:0;z-index:40;background:rgba(0,0,0,.45);display:grid;place-items:center;padding:20px}
 .cel[hidden]{display:none}
@@ -322,8 +319,6 @@ footer{padding-block:24px 90px;color:var(--soft);font-size:17px}
   <div class="facts" id="factGrid"></div>
 </div></div>
 <div id="timers" class="timers" hidden aria-live="polite"></div>
-<div id="heard" class="heard" hidden aria-live="polite"></div>
-<button type="button" id="micBtn" class="micb" hidden aria-pressed="false">Voice</button>
 <div id="toast" class="toast" hidden role="status"></div>
 <div id="celebrate" class="cel" hidden role="dialog" aria-modal="true" aria-labelledby="celebrateText"><div class="celbox"><div class="bigstar" aria-hidden="true">★</div><p id="celebrateText"></p><button type="button" id="celebrateOk">Yay!</button></div></div>
 <footer class="wrap"><p class="fhead">Fridge Chef</p><p>Cook what you have. Waste less. Eat well.</p><p class="fsmall"><span class="tiplbl">Safety tip</span> Recipes are suggestions: always check for allergies and cook food until it’s safe to eat.</p></footer>
@@ -1478,60 +1473,6 @@ function applyKids(){
   $('stars').hidden = !saved.kids;
 }
 $('kidsBtn').addEventListener('click', () => { saved.kids = !saved.kids; persist(); applyKids(); toast(saved.kids ? 'Kids mode on: bigger text, adult-help tips and stars' : 'Kids mode off'); });
-
-/* ===== voice control: claude.ai dictation, or the browser's speech recognition on Vercel ===== */
-let mic = null, listening = false, activeCard = 0;
-$('cards').addEventListener('click', e => { const c = e.target.closest('.card'); if (c) activeCard = +c.dataset.n; });
-function browserMic(){
-  const SR = window.SpeechRecognition || window.webkitSpeechRecognition; if (!SR) return null;
-  const rec = new SR(); rec.continuous = true; rec.interimResults = true; rec.lang = 'en-US';
-  const cb = { partial: [], final: [], state: [] };
-  rec.onresult = ev => { for (let i = ev.resultIndex; i < ev.results.length; i++){ const r = ev.results[i]; (r.isFinal ? cb.final : cb.partial).forEach(f => f({ text: r[0].transcript })); } };
-  rec.onstart = () => cb.state.forEach(f => f({ state: 'listening' }));
-  rec.onend = () => cb.state.forEach(f => f({ state: 'idle' }));
-  rec.onerror = () => cb.state.forEach(f => f({ state: 'idle' }));
-  return { start: async () => rec.start(), stop: async () => rec.stop(), onPartial: f => cb.partial.push(f), onFinal: f => cb.final.push(f), onState: f => cb.state.push(f) };
-}
-function setupMic(m){
-  if (!m) return; mic = m; $('micBtn').hidden = false;
-  m.onPartial(({ text }) => { $('heard').hidden = false; $('heard').textContent = '“' + text + '”'; });
-  m.onFinal(({ text }) => { $('heard').textContent = '“' + text + '”'; handleVoice(text); setTimeout(() => { if (!listening) $('heard').hidden = true; }, 2500); });
-  m.onState(({ state: st }) => {
-    listening = st === 'listening';
-    $('micBtn').setAttribute('aria-pressed', listening); $('micBtn').textContent = listening ? 'Listening… tap to stop' : 'Voice';
-    if (!listening) setTimeout(() => $('heard').hidden = true, 2500);
-  });
-}
-if (window.claude?.use) Promise.resolve(window.claude.use('dictation')).then(setupMic).catch(() => {});
-else setupMic(browserMic());
-$('micBtn').addEventListener('click', () => {
-  if (!mic) return;
-  if (listening){ mic.stop().catch(() => {}); return; }
-  mic.start().catch(() => toast("Voice isn't available. You can still type."));
-  $('heard').hidden = false; $('heard').textContent = 'Say "next step", "read it", "start timer", "add eggs" or "search pancakes"';
-});
-function handleVoice(raw){
-  const t = raw.toLowerCase().trim().replace(/[.!?]$/, '');
-  const card = $('cards').querySelector(`[data-n="${activeCard}"]`) || $('cards').querySelector('.card');
-  const press = sel => { const b = card?.querySelector(sel); if (b && !b.disabled) b.click(); return !!b; };
-  if (/\b(next|forward)\b/.test(t) && press('[data-a=next]')) return;
-  if (/\b(back|previous|go back)\b/.test(t) && press('[data-a=prev]')) return;
-  if (/\b(read|repeat|say it)\b/.test(t) && press('[data-a=say]')) return;
-  if (/\bstop\b/.test(t)){ if (tts) tts.stop(); stopAlarms(); return; }
-  if (/\btimer\b/.test(t)){
-    const n = t.match(/(\d+)\s*(minute|min)/); const b = card?.querySelector('.stepbox .tmr');
-    if (n) startTimer(+n[1], 'Voice timer'); else if (b) b.click(); else toast('Say how long, like "timer 10 minutes"');
-    return;
-  }
-  const add = t.match(/^(?:add|i have|i've got|we have)\s+(.+)/);
-  const find = t.match(/^(?:search(?: for)?|find|show me|recipe for|recipes for)\s+(.+)/);
-  if (find || ($('ingSec').hidden || !$('recSec').hidden) && !add){
-    $('srchIn').value = (find ? find[1] : t); filterRecipes(); $('simple').scrollIntoView({ behavior: 'smooth' }); return;
-  }
-  const items = (add ? add[1] : t).split(/,|\band\b/).map(x => x.trim()).filter(Boolean);
-  items.forEach(name => { if (!state.ingredients.some(i => i.name === name)) state.ingredients.push({ name, amount: '' }); });
-  $('ingSec').hidden = false; renderTags(); setStep(2); toast(`Added ${items.join(', ')}`);
-}
 
 renderFavs(); renderStats(); applyKids();
 
