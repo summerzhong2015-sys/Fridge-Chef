@@ -74,9 +74,9 @@ header{background:var(--hd);color:var(--hdink)}
       <h1>Snap your fridge.<br>Cook in minutes.</h1>
       <p>Take one photo of what's inside. Fridge Chef spots your ingredients and suggests three recipes you can make right now, with no typing and no extra shopping trip.</p>
       <div class="row">
-        <button class="go big2" id="analyzeBtn" disabled>✨ What can I make?</button>
+        <button class="go big2 wait" id="analyzeBtn">✨ What can I make?</button>
         <button type="button" class="clearbtn" hidden>✕ Clear &amp; start over</button>
-        <button class="go" id="scanBtn" disabled>🔍 Find my ingredients</button>
+        <button class="go wait" id="scanBtn">🔍 Find my ingredients</button>
         <label class="cam" for="cam" tabindex="0" role="button" id="camBtn"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h3l2-2.5h6L17 7h3a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1z" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="13" r="3.6" fill="none" stroke="currentColor" stroke-width="2"/></svg>Take a picture of my fridge</label>
         <input type="file" id="cam" accept="image/*" capture="environment" hidden>
         <button class="ghost" id="sampleBtn">🧊 Try the sample fridge</button>
@@ -503,6 +503,28 @@ footer{padding-top:8px}
 .photoerr{background:#FFE8EE;color:#8A2848;border-radius:16px;padding:14px 16px;margin:0 0 14px;font-size:15px;line-height:1.4;text-align:left;max-width:30em}
 .photoerr b{display:block;font-size:17px;margin-bottom:4px}
 </style>
+<style>
+/* soft look for buttons that need a photo first (still clickable) */
+.go.wait{opacity:.5;filter:saturate(.6)}
+.go.wait:hover{opacity:.65}
+.nudge{position:absolute;z-index:40;transform:translateX(-50%);background:#2D2340;color:#fff;font-weight:700;font-size:15px;padding:8px 14px;border-radius:12px;box-shadow:0 6px 18px rgba(45,35,64,.25);white-space:nowrap;pointer-events:none;animation:nudgein .18s ease-out;transition:opacity .35s}
+.nudge::after{content:"";position:absolute;left:50%;bottom:-6px;margin-left:-6px;border:6px solid transparent;border-bottom:0;border-top-color:#2D2340}
+.nudge.out{opacity:0}
+@keyframes nudgein{from{opacity:0;margin-top:6px}to{opacity:1;margin-top:0}}
+.shake{animation:shake .35s}
+@keyframes shake{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+/* cozy polka dots drifting slowly behind everything */
+body::before,body::after{content:"";position:fixed;inset:-120px;z-index:-1;pointer-events:none}
+body::before{background-image:radial-gradient(circle,light-dark(#ffd3e2,#3a2433) 0 7px,transparent 8px),radial-gradient(circle,light-dark(#cdeedd,#1f3329) 0 5px,transparent 6px);background-size:96px 96px,96px 96px;background-position:0 0,48px 48px;opacity:.75;animation:dots1 40s linear infinite}
+body::after{background-image:radial-gradient(circle,light-dark(#e2dafc,#2c2640) 0 4px,transparent 5px),radial-gradient(circle,light-dark(#fff0b8,#3a3320) 0 6px,transparent 7px);background-size:140px 140px,140px 140px;background-position:20px 70px,90px 10px;opacity:.7;animation:dots2 60s linear infinite}
+@keyframes dots1{to{transform:translate(96px,96px)}}
+@keyframes dots2{to{transform:translate(-140px,140px)}}
+</style>
+<style>
+/* the same drifting dots on each coloured section, lined up with the page */
+header,#ingSec,#recSec,#simple{background-image:radial-gradient(circle,light-dark(rgba(255,255,255,.75),rgba(255,255,255,.06)) 0 7px,transparent 8px),radial-gradient(circle,light-dark(rgba(194,69,106,.10),rgba(255,160,190,.08)) 0 5px,transparent 6px),radial-gradient(circle,light-dark(rgba(120,100,220,.09),rgba(180,160,255,.07)) 0 4px,transparent 5px);background-size:96px 96px,96px 96px,140px 140px;background-attachment:fixed;animation:secdots 40s linear infinite}
+@keyframes secdots{from{background-position:0 0,48px 48px,20px 70px}to{background-position:96px 96px,144px 144px,-120px 210px}}
+</style>
 <script>
 {
 const $ = id => document.getElementById(id);
@@ -761,9 +783,11 @@ async function scanPhoto(scroll = true){
   } catch(e){ aiError(e, msg); return false; }
   finally { drop.classList.remove('busy'); $('scanBtn').disabled = false; $('analyzeBtn').disabled = false; }
 }
-$('scanBtn').addEventListener('click', async () => { if (await scanPhoto(true)) photoScanned = true; updateButtons(); });
+$('scanBtn').addEventListener('click', async () => {
+  if (!photo){ nudge($('scanBtn'), '📷 No photo uploaded yet'); return; } if (await scanPhoto(true)) photoScanned = true; updateButtons(); });
 /* one tap: read the photo, then go straight to recipes and a top pick */
 $('analyzeBtn').addEventListener('click', async () => {
+  if (!photo && !state.ingredients.length){ nudge($('analyzeBtn'), '📷 No photo uploaded yet'); return; }
   if (photo && !photoScanned){
     const ok = await scanPhoto(false);
     if (!ok) return;
@@ -872,7 +896,7 @@ function clearAll(){
   $('ingSec').hidden = true; $('recSec').hidden = true; $('avoid').value = '';
   $('drop').classList.remove('has');
   $('dropInner').innerHTML = '<span class="big" style="display:inline-block;border-radius:999px;font-weight:700">Upload a fridge photo</span><small>Tap to choose a saved photo or drag one here. On a phone you can also take one with the camera.</small>';
-  $('file').value = ''; $('cam').value = ''; $('scanBtn').disabled = true; $('heroMsg').textContent = ''; setStep(1);
+  $('file').value = ''; $('cam').value = ''; $('heroMsg').textContent = ''; setStep(1); updateButtons();
   updateButtons();
 }
 $('restartBtn').addEventListener('click', () => { clearAll(); window.scrollTo({ top: 0, behavior: 'smooth' }); });
@@ -884,7 +908,8 @@ document.addEventListener('click', e => {
 /* What can I make? works with a photo OR typed ingredients */
 function updateButtons(){
   const has = !!photo || state.ingredients.length > 0;
-  $('analyzeBtn').disabled = !has;
+  $('analyzeBtn').classList.toggle('wait', !has);
+  $('scanBtn').classList.toggle('wait', !photo);
   document.querySelectorAll('.clearbtn').forEach(b => b.hidden = !(photo || state.ingredients.length || state.recipes.length));
 }
 
@@ -981,7 +1006,7 @@ $('drop').addEventListener('click', e => {
   if (!e.target.closest('#unphoto')) return;
   e.preventDefault(); e.stopPropagation();
   photo = null; $('drop').classList.remove('has'); $('dropInner').innerHTML = EMPTY_DROP;
-  $('file').value = ''; $('cam').value = ''; $('scanBtn').disabled = true; $('analyzeBtn').disabled = true;
+  $('file').value = ''; $('cam').value = ''; updateButtons();
   photoScanned = false; updateButtons();
   $('heroMsg').textContent = 'Photo removed. Take a new picture or choose another one.';
 }, true);
@@ -1432,6 +1457,16 @@ const STORE_KEY = 'fridgechef-v1';
 let saved = { favs: [], plan: {}, stats: { meals: 0, used: 0, saved: 0, stars: 0 }, kids: false };
 try { const raw = localStorage.getItem(STORE_KEY); if (raw) saved = Object.assign(saved, JSON.parse(raw)); } catch(_){}
 function persist(){ try { localStorage.setItem(STORE_KEY, JSON.stringify(saved)); } catch(_){} }
+/* a tiny box above a button that fades away after about a second */
+function nudge(btn, text){
+  document.querySelectorAll('.nudge').forEach(n => n.remove());
+  const n = document.createElement('div'); n.className = 'nudge'; n.setAttribute('role','status'); n.textContent = text;
+  document.body.appendChild(n);
+  const r = btn.getBoundingClientRect();
+  n.style.left = (r.left + r.width / 2 + scrollX) + 'px'; n.style.top = (r.top + scrollY - n.offsetHeight - 10) + 'px';
+  btn.classList.remove('shake'); void btn.offsetWidth; btn.classList.add('shake');
+  setTimeout(() => n.classList.add('out'), 1100); setTimeout(() => n.remove(), 1500);
+}
 function toast(text){
   const t = $('toast'); t.textContent = text; t.hidden = false;
   clearTimeout(toast.t); toast.t = setTimeout(() => t.hidden = true, 2600);
