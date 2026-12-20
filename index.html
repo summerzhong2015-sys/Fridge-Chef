@@ -213,6 +213,7 @@ section.band{padding-block:40px}
     <div class="serv" role="group" aria-label="How many people"><span>Cooking for</span><button type="button" data-serv="-1" aria-label="Fewer people">−</button><b class="servn" aria-live="polite">2</b><button type="button" data-serv="1" aria-label="More people">+</button><span class="servl">people</span></div>
     <div class="srs" id="aiSrs"></div>
     <div class="srs" id="srs" style="margin-top:16px"></div>
+    <button type="button" id="moreRec" class="askai" style="margin-top:18px" hidden>Show more recipes</button>
     <p class="lead" style="margin-top:18px;font-size:17px">Always cook eggs until set and heat leftovers like chicken until steaming hot. Ask an adult before using the stove if you're new to cooking.</p>
   </div>
 </section>
@@ -516,20 +517,27 @@ $('cards').addEventListener('click', async e => {
 });
 
 /* search simple recipes */
+let showLimit = 6, lastQ = '';
 function filterRecipes(){
-  const q = $('srchIn').value.trim().toLowerCase();
-  const cards = [...document.querySelectorAll('#aiSrs .sr, #srs .sr')];
-  let shown = 0;
-  cards.forEach(c => {
-    const hit = !q || c.textContent.toLowerCase().includes(q);
-    c.hidden = !hit; if (hit) shown++;
-    if (q && hit && !c.classList.contains('ai')) c.open = false;
-  });
+  const raw = $('srchIn').value.trim(), q = raw.toLowerCase();
+  if (q !== lastQ){ showLimit = 6; lastQ = q; }
+  const match = c => !q || c.textContent.toLowerCase().includes(q);
+  document.querySelectorAll('#aiSrs .sr').forEach(c => c.hidden = !match(c));
+  const hits = [...$('srs').querySelectorAll('.sr')].filter(c => { const h = match(c); if (!h) c.hidden = true; return h; });
+  hits.forEach((c, n) => { c.hidden = n >= showLimit; if (q && !c.hidden) c.open = false; });
+  const left = hits.length - showLimit, more = $('moreRec');
+  more.hidden = hits.length <= 6;
+  more.textContent = left > 0 ? `Show more recipes (${left} more)` : 'Show fewer recipes';
   if (!q){ $('srchMsg').textContent = ''; $('aiFind').hidden = true; return; }
-  $('srchMsg').textContent = shown ? `${shown} recipe${shown > 1 ? 's' : ''} match "${$('srchIn').value.trim()}".` : `No simple recipes match "${$('srchIn').value.trim()}".`;
-  $('aiFindBtn').textContent = `Ask the AI for a "${$('srchIn').value.trim()}" recipe`;
+  $('srchMsg').textContent = hits.length ? `${hits.length} recipe${hits.length > 1 ? 's' : ''} match "${raw}".` : `No simple recipes match "${raw}".`;
+  $('aiFindBtn').textContent = `Ask the AI for a "${raw}" recipe`;
   $('aiFind').hidden = false;
 }
+$('moreRec').addEventListener('click', () => {
+  const total = [...$('srs').querySelectorAll('.sr')].filter(c => !lastQ || c.textContent.toLowerCase().includes(lastQ)).length;
+  if (showLimit >= total){ showLimit = 6; filterRecipes(); $('simple').scrollIntoView({ behavior: 'smooth' }); }
+  else { const first = showLimit; showLimit += 6; filterRecipes(); [...$('srs').querySelectorAll('.sr:not([hidden])')][first]?.querySelector('summary')?.focus(); }
+});
 $('srchIn').addEventListener('input', filterRecipes);
 $('srchForm').addEventListener('submit', e => { e.preventDefault(); filterRecipes(); });
 $('aiFindBtn').addEventListener('click', async () => {
