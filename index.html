@@ -530,6 +530,16 @@ body{position:relative}
 :root[data-theme=dark] .fl{opacity:.22}
 </style>
 <div class="floaties" id="floaties" aria-hidden="true"></div>
+<style>
+/* recipe photo: a small square beside the ingredients instead of a wide banner */
+figure.food{float:left;width:170px;margin:8px 18px 10px 0}
+figure.food img{width:100%;aspect-ratio:1/1;max-height:none!important;object-fit:cover;border-radius:16px}
+figure.food .ph{height:auto;aspect-ratio:1/1;font-size:14px;text-align:center;padding:8px}
+figure.food figcaption{font-size:13px;line-height:1.3}
+.sr[open],.card{display:flow-root}
+figure.food + h4 + ul,figure.food + h4 + ol{display:flow-root;padding-left:20px}
+@media (max-width:520px){figure.food{width:118px;margin-right:12px}}
+</style>
 <script>
 {
 const $ = id => document.getElementById(id);
@@ -1744,6 +1754,13 @@ async function addPhoto(el, title, before, hint = ''){
   const cap = document.createElement('figcaption'); cap.textContent = capText(p, title);
   fig.append(img, cap);
 }
+/* only one recipe open at a time: opening one closes the others */
+document.addEventListener('toggle', e => {
+  const d = e.target;
+  if (!(d instanceof HTMLDetailsElement) || !d.open || !d.classList.contains('sr')) return;
+  document.querySelectorAll('details.sr[open]').forEach(o => { if (o !== d) o.open = false; });
+  requestAnimationFrame(() => { const t = d.getBoundingClientRect().top; if (t < 0 || t > innerHeight * 0.6) d.scrollIntoView({behavior:'smooth', block:'start'}); });
+}, true);
 document.addEventListener('toggle', e => {
   const d = e.target;
   if (!(d instanceof HTMLDetailsElement) || !d.open || !d.classList.contains('sr') || d.querySelector('img.pic')) return;
