@@ -540,6 +540,92 @@ figure.food figcaption{font-size:13px;line-height:1.3}
 figure.food + h4 + ul,figure.food + h4 + ol{display:flow-root;padding-left:20px}
 @media (max-width:520px){figure.food{width:118px;margin-right:12px}}
 </style>
+<style>
+/* ===== compact phone layout: same features, smaller and tighter ===== */
+@media (max-width:600px){
+  body{font-size:15px}
+  .wrap{padding:0 14px}
+  /* top bar: logo on one line, small buttons beside it */
+  .top{padding-block:10px;flex-wrap:wrap;gap:8px}
+  .logo{font-size:24px!important;white-space:nowrap}
+  .logo svg{width:26px;height:26px}
+  .topr{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+  .topr button,.steps a{min-height:34px!important;padding:5px 10px!important;font-size:13px!important}
+  /* hero */
+  .hero{gap:14px;padding-block:6px 36px}
+  .kicker{font-size:13px;padding:4px 10px 4px 4px}
+  .kicker .num{width:22px;height:22px;font-size:12px}
+  .hero h1{font-size:27px!important;margin:8px 0 6px}
+  .hero > div > p:first-of-type{font-size:14px;line-height:1.45;margin:0 0 10px}
+  .hero .row{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:8px}
+  .row .cam,.row .big2,.row .clearbtn{grid-column:1/-1}
+  .row .big2{border-width:2px!important}
+  .row .cam,.row .big2{min-height:48px;padding:10px 14px!important;font-size:17px!important}
+  .row .clearbtn{min-height:40px;font-size:14px}
+  #scanBtn,#sampleBtn,#typeBtn{min-height:52px;padding:6px 6px!important;font-size:12.5px!important;line-height:1.2;border-radius:16px!important}
+  #heroMsg{font-size:14px!important;margin-top:8px!important}
+  .stats{font-size:13px!important;padding:8px 12px!important;margin:4px 0!important}
+  .drop{min-height:150px!important;border-width:3px;border-radius:22px;padding:12px}
+  .drop .big{font-size:15px;padding:10px 18px}
+  .drop small{font-size:12px;margin-top:6px}
+  .drop img{max-height:230px}
+  /* sections */
+  .band{padding-block:34px 26px!important;border-radius:26px 26px 0 0;margin-top:-22px}
+  .band h2{font-size:28px!important}
+  .sechead{gap:10px;margin-bottom:8px}
+  .sechead .num{width:36px;height:36px;font-size:17px}
+  .tagline{font-size:18px!important}
+  .lead{font-size:14px!important;line-height:1.45}
+  #simple > .wrap > .lead:first-of-type{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+  /* recipe book controls */
+  .cats{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:6px!important}
+  .cats button{min-height:64px!important;padding:6px 2px!important;font-size:12px!important;border-radius:14px!important;line-height:1.15}
+  .cats button .ci{font-size:20px}
+  .cats button span{font-size:11px!important}
+  .diet{gap:6px;flex-wrap:wrap;font-size:13px}
+  .diet button{min-height:34px!important;padding:4px 11px!important;font-size:13px!important}
+  .srch input{font-size:15px!important;min-height:42px!important;padding:8px 12px!important}
+  .srch button{min-height:42px;padding:8px 14px;font-size:14px}
+  .ghostb,.askai{min-height:40px;padding:8px 14px!important;font-size:14px!important}
+  .serv{font-size:15px;gap:8px}
+  .serv button{width:36px!important;height:36px!important;font-size:20px!important}
+  /* recipe tiles: two across, shorter */
+  .srs{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important}
+  .sr{padding:2px 10px!important;border-radius:16px!important}
+  .sr summary{height:78px!important;column-gap:4px!important}
+  .sr summary::after{font-size:20px}
+  .sr .srt{font-size:16px!important;line-height:1.15}
+  .sr .srm{font-size:11.5px!important}
+  .sr .aitag{font-size:10px!important}
+  .sr.hasimg summary{grid-template-columns:40px minmax(0,1fr) auto!important}
+  .sr.hasimg summary img.thumb{width:40px!important;height:40px!important;border-radius:10px}
+  .sr[open]{padding:4px 14px 12px!important}
+  .sr[open] summary{height:auto!important}
+  .sr[open] .srt{font-size:22px!important}
+  .sr li{font-size:14.5px}
+  .tipline{font-size:13px!important}
+  .findrow{margin:6px 0!important}
+  #simple .lead + .cats,.diet,.srch{margin-bottom:8px!important}
+  .diet + p,.lead.tip{font-size:12.5px!important}
+  /* results on phones */
+  .panel{padding:14px!important;border-radius:18px!important}
+  .panel h3,.panel label{font-size:14.5px}
+  .toppick{gap:8px!important;padding:12px 14px!important;border-radius:18px!important}
+  .tpbadge{font-size:12.5px!important;padding:4px 11px!important}
+  .tptitle{font-size:21px!important;line-height:1.2!important}
+  .tpwhy{font-size:13.5px!important}
+  .card{padding:14px!important;gap:8px!important;border-radius:18px!important;border-top-width:7px!important}
+  .card h3{font-size:21px!important;height:auto!important;line-height:1.2!important}
+  .card .meta span,.tags2 span{font-size:12px!important}
+  .stepbox{min-height:0!important;padding:10px!important}
+  .ctl button,.card .acts button{min-height:40px!important;font-size:13.5px!important;padding:6px 10px!important}
+  .miss,.saves{font-size:14px!important;padding:8px 12px!important}
+  .tagw{font-size:14px}
+  .card.toprec{padding-top:26px!important}
+  #cards .stepbox,.card .stepbox{min-height:0!important;height:auto!important}
+  footer{font-size:13px}
+}
+</style>
 <script>
 {
 const $ = id => document.getElementById(id);
